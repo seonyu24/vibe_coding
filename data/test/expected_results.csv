@@ -1,0 +1,9 @@
+case_id,expected_risk_min,expected_risk_max,hand_calc_basis
+test01_normal_normal,0.0,0.0,normal x normal (AAxAA)
+test02_normal_carrier,0.0,0.0,normal x carrier (AAxAa)
+test03_normal_affected,0.0,0.0,normal x affected (AAxaa)
+test04_carrier_carrier,0.25,0.25,carrier x carrier (AaxAa)
+test05_carrier_affected,0.5,0.5,carrier x affected (Aaxaa)
+test06_affected_affected,1.0,1.0,affected x affected (aaxaa)
+test07_infer_from_grandparents,0.1111,0.1111,"parents unknown, all grandparents carrier -> each parent Aa 2/3"
+test08_no_information,0.0,0.25,no information at all -> range

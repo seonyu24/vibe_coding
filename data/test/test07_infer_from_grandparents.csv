@@ -1,0 +1,7 @@
+role,status,evidence,source
+paternal_grandfather,carrier,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"
+paternal_grandmother,carrier,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"
+maternal_grandfather,carrier,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"
+maternal_grandmother,carrier,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"
+father,unknown,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"
+mother,unknown,synthetic,"synthetic test case: parents unknown, all grandparents carrier -> each parent Aa 2/3"

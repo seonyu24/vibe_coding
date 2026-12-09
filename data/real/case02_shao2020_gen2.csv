@@ -1,0 +1,7 @@
+role,status,evidence,source
+paternal_grandfather,carrier,tested,"Shao2020 Fig2 generation I father, healthy carrier c.400A>G"
+paternal_grandmother,carrier,tested,"Shao2020 Fig2 generation I mother, healthy carrier c.3484C>T"
+maternal_grandfather,unknown,not_described,Shao2020 (not described in text)
+maternal_grandmother,unknown,not_described,Shao2020 (not described in text)
+father,affected,tested,"Shao2020 proband (son), compound heterozygous c.400A>G/c.3484C>T, treated as aa"
+mother,unknown,not_tested_in_text,"Shao2020 proband's spouse, not in genetic testing list"

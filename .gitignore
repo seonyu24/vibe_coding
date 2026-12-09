@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/raw/
+test_cases_8/
+test_cases_8.zip
+*.pdf.bak
+.DS_Store
+Thumbs.db

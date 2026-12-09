@@ -1,0 +1,7 @@
+role,status,evidence,source
+paternal_grandfather,unknown,synthetic,synthetic test case: carrier x affected (Aaxaa)
+paternal_grandmother,unknown,synthetic,synthetic test case: carrier x affected (Aaxaa)
+maternal_grandfather,unknown,synthetic,synthetic test case: carrier x affected (Aaxaa)
+maternal_grandmother,unknown,synthetic,synthetic test case: carrier x affected (Aaxaa)
+father,carrier,synthetic,synthetic test case: carrier x affected (Aaxaa)
+mother,affected,synthetic,synthetic test case: carrier x affected (Aaxaa)
