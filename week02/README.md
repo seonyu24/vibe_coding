@@ -17,7 +17,7 @@
 
 ### 논문 2 (보완 사례)
 - **논문 제목**: When 25% Feels Like 100%: Confronting Recurrent Cystic Fibrosis Risk Across Consecutive Pregnancies
-- **저자/출판연도/저널**: Dasgupta 외 / 2025 / Cureus
+- **저자/출판연도/저널**: Sujoy Dasgupta, Dipanjana Datta, Soumyajit Pal, Kusagradhi Ghosh, Shyamal Sett / 2025 / Cureus
 - **DOI/URL**: https://doi.org/10.7759/cureus.97373
 - **사용한 정보**: 부모가 모두 검사로 확인된 보인자(F508del, exon 4–11 결실), 연속된 임신에서 환자가 반복됨. 조부모 유전자형은 본문에 없음
 
