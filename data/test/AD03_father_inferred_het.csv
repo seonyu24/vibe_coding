@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+AD,synthetic,paternal_grandfather,affected,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd
+AD,synthetic,paternal_grandmother,unaffected,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd
+AD,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd
+AD,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd
+AD,synthetic,father,affected,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd
+AD,synthetic,mother,unaffected,,synthetic,synthetic test case: grandmother dd -> affected father must be Dd -> Dd x dd

@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+YL,synthetic,paternal_grandfather,unknown,,synthetic,synthetic test case: XY -> no affected children
+YL,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: XY -> no affected children
+YL,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: XY -> no affected children
+YL,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: XY -> no affected children
+YL,synthetic,father,unaffected,,synthetic,synthetic test case: XY -> no affected children
+YL,synthetic,mother,unaffected,,synthetic,synthetic test case: XY -> no affected children

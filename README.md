@@ -25,7 +25,7 @@ python -m unittest -v       # 전체 테스트
 
 ```
 ├─ SPEC.md            실행 명세서 (v2)
-├─ mendel_utils.py    계산 함수
+├─ genetics.py       계산 엔진 (유전 형태 5가지)
 ├─ run_pipeline.py    CSV 일괄 처리
 ├─ plot_results.py    그래프
 ├─ test_*.py          단위 테스트

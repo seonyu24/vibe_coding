@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+YL,synthetic,paternal_grandfather,unknown,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected
+YL,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected
+YL,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected
+YL,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected
+YL,synthetic,father,unaffected,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected
+YL,synthetic,mother,affected,,synthetic,synthetic test case: women have no Y chromosome -> cannot be affected

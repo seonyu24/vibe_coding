@@ -1,7 +1,0 @@
-role,status,evidence,source
-paternal_grandfather,unknown,synthetic,synthetic test case: affected x affected (aaxaa)
-paternal_grandmother,unknown,synthetic,synthetic test case: affected x affected (aaxaa)
-maternal_grandfather,unknown,synthetic,synthetic test case: affected x affected (aaxaa)
-maternal_grandmother,unknown,synthetic,synthetic test case: affected x affected (aaxaa)
-father,affected,synthetic,synthetic test case: affected x affected (aaxaa)
-mother,affected,synthetic,synthetic test case: affected x affected (aaxaa)

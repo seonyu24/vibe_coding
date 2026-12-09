@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+XLR,synthetic,paternal_grandfather,unknown,,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR,synthetic,paternal_grandmother,unknown,,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR,synthetic,maternal_grandfather,unknown,,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR,synthetic,maternal_grandmother,unknown,,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR,synthetic,father,unaffected,,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR,synthetic,mother,unaffected,XAXa,synthetic,"synthetic test case: XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"

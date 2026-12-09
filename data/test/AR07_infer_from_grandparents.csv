@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+AR,synthetic,paternal_grandfather,unaffected,Aa,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR,synthetic,paternal_grandmother,unaffected,Aa,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR,synthetic,maternal_grandfather,unaffected,Aa,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR,synthetic,maternal_grandmother,unaffected,Aa,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR,synthetic,father,unaffected,,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR,synthetic,mother,unaffected,,synthetic,synthetic test case: all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9

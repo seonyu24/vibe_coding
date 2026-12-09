@@ -1,9 +1,26 @@
-case_id,expected_risk_min,expected_risk_max,hand_calc_basis
-test01_normal_normal,0.0,0.0,normal x normal (AAxAA)
-test02_normal_carrier,0.0,0.0,normal x carrier (AAxAa)
-test03_normal_affected,0.0,0.0,normal x affected (AAxaa)
-test04_carrier_carrier,0.25,0.25,carrier x carrier (AaxAa)
-test05_carrier_affected,0.5,0.5,carrier x affected (Aaxaa)
-test06_affected_affected,1.0,1.0,affected x affected (aaxaa)
-test07_infer_from_grandparents,0.1111,0.1111,"parents unknown, all grandparents carrier -> each parent Aa 2/3"
-test08_no_information,0.0,0.25,no information at all -> range
+case_id,inheritance,expected_son_min,expected_son_max,expected_daughter_min,expected_daughter_max,expected_any_min,expected_any_max,expect_error,hand_calc_basis
+AR01_normal_x_normal,AR,0,0,0,0,0,0,no,AA x AA
+AR02_normal_x_carrier,AR,0,0,0,0,0,0,no,AA x Aa
+AR03_normal_x_affected,AR,0,0,0,0,0,0,no,"AA x aa, all children Aa"
+AR04_carrier_x_carrier,AR,0.25,0.25,0.25,0.25,0.25,0.25,no,Aa x Aa
+AR05_carrier_x_affected,AR,0.5,0.5,0.5,0.5,0.5,0.5,no,Aa x aa
+AR06_affected_x_affected,AR,1,1,1,1,1,1,no,aa x aa
+AR07_infer_from_grandparents,AR,0.1111,0.1111,0.1111,0.1111,0.1111,0.1111,no,all grandparents Aa -> each parent Aa 2/3 -> (2/3*1/2)^2 = 1/9
+AR08_no_information,AR,0,0.25,0,0.25,0,0.25,no,"parents unaffected untested, no grandparent info -> range"
+AD01_affected_het_x_unaffected,AD,0.5,0.5,0.5,0.5,0.5,0.5,no,Dd x dd
+AD02_both_affected_het,AD,0.75,0.75,0.75,0.75,0.75,0.75,no,Dd x Dd -> 3/4 have D
+AD03_father_inferred_het,AD,0.5,0.5,0.5,0.5,0.5,0.5,no,grandmother dd -> affected father must be Dd -> Dd x dd
+AD04_unaffected_x_unaffected,AD,0,0,0,0,0,0,no,penetrance 100% -> both dd
+AD05_grandparents_both_affected,AD,0.6667,1,0.6667,1,0.6667,1,no,"Dd x Dd -> father DD 1/3, Dd 2/3 -> 2/3; DD x DD -> 1"
+XLR01_carrier_mother,XLR,0.5,0.5,0,0,0.25,0.25,no,"XAY x XAXa -> sons 1/2 affected, daughters 1/2 carrier"
+XLR02_affected_father_noncarrier_mother,XLR,0,0,0,0,0,0,no,"XaY x XAXA -> all daughters carriers, no affected"
+XLR03_obligate_carrier_mother,XLR,0.5,0.5,0,0,0.25,0.25,no,maternal grandfather XaY -> mother must be XAXa
+XLR04_carrier_grandmother,XLR,0.25,0.25,0,0,0.125,0.125,no,mother XAXa 1/2 -> sons 1/2*1/2
+XLR05_affected_father_carrier_mother,XLR,0.5,0.5,0.5,0.5,0.5,0.5,no,XaY x XAXa
+XLD01_affected_father,XLD,0,0,1,1,0.5,0.5,no,"XDY x XdXd -> all daughters affected, no sons"
+XLD02_affected_mother,XLD,0.5,0.5,0.5,0.5,0.5,0.5,no,XdY x XDXd
+XLD03_contradiction,XLD,,,,,,,yes,affected father's X comes from his unaffected mother -> impossible
+YL01_affected_father,YL,1,1,0,0,0.5,0.5,no,XY* -> all sons affected
+YL02_unaffected_father,YL,0,0,0,0,0,0,no,XY -> no affected children
+YL03_contradiction,YL,,,,,,,yes,affected father's Y comes from his unaffected father -> impossible
+YL04_affected_mother_contradiction,YL,,,,,,,yes,women have no Y chromosome -> cannot be affected

@@ -1,7 +1,7 @@
-role,status,evidence,source
-paternal_grandfather,unknown,not_described,Shao2020 (not described in text)
-paternal_grandmother,unknown,not_described,Shao2020 (not described in text)
-maternal_grandfather,unknown,not_described,Shao2020 (not described in text)
-maternal_grandmother,unknown,not_described,Shao2020 (not described in text)
-father,carrier,tested,"Shao2020 Fig2 generation I father, healthy carrier c.400A>G"
-mother,carrier,tested,"Shao2020 Fig2 generation I mother, healthy carrier c.3484C>T"
+inheritance,disease,role,phenotype,genotype,evidence,source
+AR,cystic fibrosis,paternal_grandfather,unknown,,not_described,Shao2020 (not described in text)
+AR,cystic fibrosis,paternal_grandmother,unknown,,not_described,Shao2020 (not described in text)
+AR,cystic fibrosis,maternal_grandfather,unknown,,not_described,Shao2020 (not described in text)
+AR,cystic fibrosis,maternal_grandmother,unknown,,not_described,Shao2020 (not described in text)
+AR,cystic fibrosis,father,unaffected,Aa,tested,"Shao2020 Fig2 generation I father, healthy carrier c.400A>G"
+AR,cystic fibrosis,mother,unaffected,Aa,tested,"Shao2020 Fig2 generation I mother, healthy carrier c.3484C>T"

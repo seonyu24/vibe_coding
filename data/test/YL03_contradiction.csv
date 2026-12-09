@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+YL,synthetic,paternal_grandfather,unaffected,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible
+YL,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible
+YL,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible
+YL,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible
+YL,synthetic,father,affected,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible
+YL,synthetic,mother,unaffected,,synthetic,synthetic test case: affected father's Y comes from his unaffected father -> impossible

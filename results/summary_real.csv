@@ -1,4 +1,4 @@
-﻿case_id,risk_min,risk_max,note
-case01_shao2020_gen1,0.25,0.25,"실제 진단 근거로 사용 불가(멘델 유전 100% 가정, 돌연변이·침투도 미고려)"
-case02_shao2020_gen2,0.0,0.5,"정보 부족으로 범위로 계산 / 실제 진단 근거로 사용 불가(멘델 유전 100% 가정, 돌연변이·침투도 미고려)"
-case03_dasgupta2025,0.25,0.25,"실제 진단 근거로 사용 불가(멘델 유전 100% 가정, 돌연변이·침투도 미고려)"
+﻿case_id,inheritance,disease,son_min,son_max,daughter_min,daughter_max,any_min,any_max,carrier_min,carrier_max,n_scenarios,note
+case01_shao2020_gen1,AR,cystic fibrosis,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.5,49,"실제 진단 근거로 사용 불가(멘델 유전·침투도 100% 가정, 돌연변이 미고려)"
+case02_shao2020_gen2,AR,cystic fibrosis,0.0,0.5,0.0,0.5,0.0,0.5,0.5,1.0,8,"정보 부족으로 범위로 계산 / 실제 진단 근거로 사용 불가(멘델 유전·침투도 100% 가정, 돌연변이 미고려)"
+case03_dasgupta2025,AR,cystic fibrosis,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.5,49,"실제 진단 근거로 사용 불가(멘델 유전·침투도 100% 가정, 돌연변이 미고려)"

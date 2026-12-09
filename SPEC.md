@@ -146,8 +146,8 @@ carrier_min, carrier_max, n_scenarios, note`
 | 함수 | 입력 | 반환 |
 |---|---|---|
 | `find_input_files(folder)` | str | list[str] |
-| `read_case(path)` | str | dict: `inheritance`, `disease`, `people`({role: (phenotype, genotype)}) |
-| `validate_case(case)` | dict | list[str]: 형식 오류(역할 누락·중복, 잘못된 값, 형태 불일치). 멘델 모순은 calc_risk가 판정 |
+| `read_case(path)` | str | dict: `inheritance`, `disease`, `people`({role: (phenotype, genotype)}). 열 누락, role 중복, 행마다 다른 inheritance·disease는 ValueError |
+| `validate_case(case)` | dict | list[str]: 형식 오류(잘못된 inheritance, 역할 누락·추가, 잘못된 phenotype, 형태·성별에 맞지 않는 genotype). 멘델 모순은 calc_risk가 판정 |
 | `analyze_case(case)` | dict | dict: 요약 CSV 한 행(case_id 제외) |
 | `write_summary(results, path)` | list[dict], str | None |
 | `run_folder(folder, out_path)` / `main()` | | v1과 같음 |
@@ -201,6 +201,7 @@ carrier_min, carrier_max, n_scenarios, note`
 | AD01 | AD | 아버지 환자(Dd), 어머니 정상 | 1/2 / 1/2 / 1/2 |
 | AD02 | AD | 부모 모두 환자(Dd) | 3/4 (모두) |
 | AD03 | AD | 친조부 환자·친조모 정상 → 아버지 환자(Dd로 추정), 어머니 정상 | 1/2 (모두) |
+| AD04 | AD | 부모 모두 정상 (침투도 100% → 둘 다 dd) | 0 (모두) |
 | AD05 | AD | 친조부모 모두 환자, 아버지 환자, 어머니 정상 | 2/3~1 (모두) |
 | XLR01 | XLR | 어머니 보인자(XAXa), 아버지 정상 | 1/2 / 0 / 1/4 |
 | XLR02 | XLR | 아버지 환자, 어머니 비보인자(XAXA) | 0 / 0 / 0 (딸은 모두 보인자) |

@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+XLD,synthetic,paternal_grandfather,unknown,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"
+XLD,synthetic,paternal_grandmother,unknown,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"
+XLD,synthetic,maternal_grandfather,unknown,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"
+XLD,synthetic,maternal_grandmother,unknown,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"
+XLD,synthetic,father,affected,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"
+XLD,synthetic,mother,unaffected,,synthetic,"synthetic test case: XDY x XdXd -> all daughters affected, no sons"

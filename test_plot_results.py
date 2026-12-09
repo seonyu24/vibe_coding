@@ -66,6 +66,12 @@ class TestReadSummary(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_summary(p)
 
+    def test_reads_v2_summary_columns(self):
+        header = "case_id,inheritance,disease,son_min,son_max,daughter_min,daughter_max,any_min,any_max,carrier_min,carrier_max,n_scenarios,note\n"
+        p = write_text(self.tmp.name, "s.csv", header + "x,XLR,,0.5,0.5,0.0,0.0,0.25,0.25,0.25,0.25,1,memo\n")
+        rows = read_summary(p)
+        self.assertEqual((rows[0]["risk_min"], rows[0]["risk_max"]), (0.25, 0.25))
+
     def test_missing_file_raises(self):
         with self.assertRaises(FileNotFoundError):
             read_summary(os.path.join(self.tmp.name, "nope.csv"))

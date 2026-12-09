@@ -31,6 +31,8 @@ DEFAULT_JOBS = (
 )
 
 REQUIRED_COLUMNS = ("case_id", "risk_min", "risk_max")
+# v2 요약 CSV(run_pipeline.py v2)는 성별 미정 확률을 any_min/any_max 열에 쓴다
+V2_COLUMNS = ("case_id", "any_min", "any_max")
 DISCLAIMER = "Mendelian model only (no mutation / penetrance) - NOT for clinical diagnosis"
 
 
@@ -53,15 +55,20 @@ def read_summary(path: str) -> list:
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         columns = reader.fieldnames or []
-        for col in REQUIRED_COLUMNS:
-            if col not in columns:
-                raise ValueError(f"{path}: '{col}' 열이 없습니다 (있는 열: {columns})")
+        # v2 요약 CSV면 any_min/any_max(성별 미정 확률)를 읽는다
+        if all(c in columns for c in V2_COLUMNS):
+            low_col, high_col = "any_min", "any_max"
+        else:
+            for col in REQUIRED_COLUMNS:
+                if col not in columns:
+                    raise ValueError(f"{path}: '{col}' 열이 없습니다 (있는 열: {columns})")
+            low_col, high_col = "risk_min", "risk_max"
         for line_no, row in enumerate(reader, start=2):
             try:
-                low = float(row["risk_min"])
-                high = float(row["risk_max"])
+                low = float(row[low_col])
+                high = float(row[high_col])
             except (TypeError, ValueError):
-                raise ValueError(f"{path} {line_no}번째 줄: 확률이 숫자가 아닙니다 ({row['risk_min']!r}, {row['risk_max']!r})")
+                raise ValueError(f"{path} {line_no}번째 줄: 확률이 숫자가 아닙니다 ({row[low_col]!r}, {row[high_col]!r})")
             if not (0.0 <= low <= high <= 1.0):
                 raise ValueError(f"{path} {line_no}번째 줄: 0.0 <= risk_min <= risk_max <= 1.0 이어야 합니다 ({low}, {high})")
             results.append({

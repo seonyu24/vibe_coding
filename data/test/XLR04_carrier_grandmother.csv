@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+XLR,synthetic,paternal_grandfather,unknown,,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2
+XLR,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2
+XLR,synthetic,maternal_grandfather,unaffected,,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2
+XLR,synthetic,maternal_grandmother,unaffected,XAXa,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2
+XLR,synthetic,father,unaffected,,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2
+XLR,synthetic,mother,unaffected,,synthetic,synthetic test case: mother XAXa 1/2 -> sons 1/2*1/2

@@ -1,7 +1,0 @@
-role,status,evidence,source
-paternal_grandfather,unknown,synthetic,synthetic test case: no information at all -> range
-paternal_grandmother,unknown,synthetic,synthetic test case: no information at all -> range
-maternal_grandfather,unknown,synthetic,synthetic test case: no information at all -> range
-maternal_grandmother,unknown,synthetic,synthetic test case: no information at all -> range
-father,unknown,synthetic,synthetic test case: no information at all -> range
-mother,unknown,synthetic,synthetic test case: no information at all -> range

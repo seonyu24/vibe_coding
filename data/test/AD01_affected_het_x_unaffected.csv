@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+AD,synthetic,paternal_grandfather,unknown,,synthetic,synthetic test case: Dd x dd
+AD,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: Dd x dd
+AD,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: Dd x dd
+AD,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: Dd x dd
+AD,synthetic,father,affected,Dd,synthetic,synthetic test case: Dd x dd
+AD,synthetic,mother,unaffected,,synthetic,synthetic test case: Dd x dd

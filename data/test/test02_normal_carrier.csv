@@ -1,7 +1,0 @@
-role,status,evidence,source
-paternal_grandfather,unknown,synthetic,synthetic test case: normal x carrier (AAxAa)
-paternal_grandmother,unknown,synthetic,synthetic test case: normal x carrier (AAxAa)
-maternal_grandfather,unknown,synthetic,synthetic test case: normal x carrier (AAxAa)
-maternal_grandmother,unknown,synthetic,synthetic test case: normal x carrier (AAxAa)
-father,normal,synthetic,synthetic test case: normal x carrier (AAxAa)
-mother,carrier,synthetic,synthetic test case: normal x carrier (AAxAa)

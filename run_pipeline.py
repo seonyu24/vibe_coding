@@ -1,6 +1,10 @@
-"""run_pipeline.py - 입력 CSV를 읽어 발병 확률 요약 CSV를 만드는 실행 스크립트
+"""run_pipeline.py - 입력 CSV를 읽어 발병 확률 요약 CSV를 만드는 실행 스크립트 (v2)
 
-흐름: 파일 찾기 -> 파일 읽기 -> 검증 -> 분석 -> 요약 CSV 저장
+흐름: 파일 찾기 -> 파일 읽기 -> 형식 검증 -> 분석(genetics.calc_risk) -> 요약 CSV 저장
+멘델 법칙과의 모순은 genetics.calc_risk가 판정하고, 그런 파일은 건너뛴 뒤 이유를 출력한다.
+
+입력 CSV 열 (SPEC.md 3절)
+    inheritance, disease, role, phenotype, genotype, evidence, source
 
 실행:
     python run_pipeline.py                      # data/real, data/test 둘 다 처리
@@ -12,35 +16,27 @@ import glob
 import os
 import sys
 
-from mendel_utils import (
-    calc_risk,
-    child_genotype_probs,
-    parent_genotype_dist,
-    status_to_genotype,
-)
+import genetics as g
 
 # 입력 가계도 파일이 아닌 CSV (정답표). 폴더 안에 있어도 건너뛴다.
 EXCLUDED_FILES = {"expected_results.csv"}
 
 # 입력 CSV가 반드시 가져야 하는 열
-REQUIRED_COLUMNS = ("role", "status")
+REQUIRED_COLUMNS = ("inheritance", "role", "phenotype")
 
 # 한 가족 파일에 반드시 있어야 하는 6개 역할 (조부모 4명 + 부모 2명)
-REQUIRED_ROLES = (
-    "paternal_grandfather",
-    "paternal_grandmother",
-    "maternal_grandfather",
-    "maternal_grandmother",
-    "father",
-    "mother",
-)
+REQUIRED_ROLES = g.ROLES
 
-# 요약 CSV의 note 열에 항상 들어가는 문구
-NOTE_DISCLAIMER = "실제 진단 근거로 사용 불가(멘델 유전 100% 가정, 돌연변이·침투도 미고려)"
+# 요약 CSV의 note 열에 들어가는 문구
+NOTE_DISCLAIMER = "실제 진단 근거로 사용 불가(멘델 유전·침투도 100% 가정, 돌연변이 미고려)"
 NOTE_RANGE = "정보 부족으로 범위로 계산"
 
 # 요약 CSV의 열 이름(순서 고정)
-SUMMARY_COLUMNS = ("case_id", "risk_min", "risk_max", "note")
+SUMMARY_COLUMNS = (
+    "case_id", "inheritance", "disease",
+    "son_min", "son_max", "daughter_min", "daughter_max", "any_min", "any_max",
+    "carrier_min", "carrier_max", "n_scenarios", "note",
+)
 
 # 기본 입력/출력 위치 (이 파일이 있는 폴더 기준이라 어디서 실행해도 같다)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -57,7 +53,7 @@ def find_input_files(folder: str) -> list:
         folder (str): CSV 파일이 들어 있는 폴더 경로
 
     Returns:
-        list[str]: 파일 경로 목록 (이름순). 파일이 없으면 빈 리스트.
+        list[str]: 파일 경로 목록 (이름순, 정답표 제외). 파일이 없으면 빈 리스트.
 
     Raises:
         FileNotFoundError: folder가 존재하지 않는 경우
@@ -71,163 +67,154 @@ def find_input_files(folder: str) -> list:
 
 
 def read_case(path: str) -> dict:
-    """가계도 CSV 한 파일을 읽어 {역할: 상태} 딕셔너리로 돌려준다.
+    """가계도 CSV 한 파일을 읽는다.
 
-    예) {"father": "carrier", "mother": "carrier", ...}
+    반환 예)
+        {"inheritance": "AR", "disease": "cystic fibrosis",
+         "people": {"father": ("affected", ""), "mother": ("unaffected", "Aa"), ...}}
 
-    여기서는 '읽기'만 한다. 역할 6개가 모두 있는지, status 값이 올바른지는
-    다음 단계인 validate_case에서 검사한다.
-
-    Args:
-        path (str): 입력 CSV 파일 경로
-
-    Returns:
-        dict[str, str]: role -> status (앞뒤 공백 제거)
+    - inheritance는 대문자로, phenotype은 소문자로 맞춘다. genotype은 대소문자가 의미를 가지므로
+      (Aa와 aa는 다르다) 앞뒤 공백만 지운다.
+    - 여기서는 '읽기'만 한다. 값이 올바른지는 validate_case에서 검사한다.
 
     Raises:
         FileNotFoundError: 파일이 없는 경우
-        ValueError: role/status 열이 없거나, 같은 role이 두 번 나온 경우
+        ValueError: 필요한 열이 없거나, 같은 role이 두 번 나오거나,
+                    inheritance/disease가 행마다 다른 경우
     """
-    case = {}
+    name = os.path.basename(path)
+    people = {}
+    inheritance_values = set()
+    disease_values = set()
+
     # utf-8-sig: 엑셀에서 저장한 CSV 앞의 BOM 문자를 자동으로 제거한다
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
 
-        columns = reader.fieldnames or []
+        columns = [c.strip() for c in (reader.fieldnames or [])]
+        reader.fieldnames = columns
         missing = [c for c in REQUIRED_COLUMNS if c not in columns]
         if missing:
-            raise ValueError(f"{os.path.basename(path)}: 필요한 열이 없습니다: {missing}")
+            raise ValueError(f"{name}: 필요한 열이 없습니다: {missing}")
 
         for row in reader:
-            role = (row["role"] or "").strip()
-            status = (row["status"] or "").strip()
+            role = (row.get("role") or "").strip()
             if role == "":
                 continue  # 빈 줄은 건너뛴다
-            if role in case:
-                raise ValueError(f"{os.path.basename(path)}: role이 중복되었습니다: {role}")
-            case[role] = status
-    return case
+            if role in people:
+                raise ValueError(f"{name}: role이 중복되었습니다: {role}")
+            phenotype = (row.get("phenotype") or "").strip().lower()
+            genotype = (row.get("genotype") or "").strip()
+            people[role] = (phenotype, genotype)
+            inheritance_values.add((row.get("inheritance") or "").strip().upper())
+            disease_values.add((row.get("disease") or "").strip())
+
+    if len(inheritance_values) > 1:
+        raise ValueError(f"{name}: inheritance 값이 행마다 다릅니다: {sorted(inheritance_values)}")
+    if len(disease_values) > 1:
+        raise ValueError(f"{name}: disease 값이 행마다 다릅니다: {sorted(disease_values)}")
+
+    return {
+        "inheritance": inheritance_values.pop() if inheritance_values else "",
+        "disease": disease_values.pop() if disease_values else "",
+        "people": people,
+    }
 
 
 def validate_case(case: dict) -> list:
-    """한 가족의 {역할: 상태}가 계산 가능한 형태인지 검사한다.
+    """한 가족 입력의 '형식'이 올바른지 검사한다.
 
     검사 항목
-      1) 역할 6개가 모두 있는가, 모르는 역할이 섞이지 않았는가
-      2) 각 status가 normal / carrier / affected / unknown 중 하나인가
-      3) 멘델 법칙(돌연변이 없음)과 모순되지 않는가
-         - 조부모 둘의 유전자형이 알려져 있는데, 그 자녀로 나올 수 없는 유전자형을
-           부모에게 적은 경우 (예: 조부모 AA x AA 인데 부모가 carrier)
-         - 부모가 unknown(정상 표현형)인데 조부모가 모두 affected인 경우
+      1) inheritance가 AR / AD / XLR / XLD / YL 중 하나인가
+      2) 역할 6개가 모두 있는가, 모르는 역할이 섞이지 않았는가
+      3) phenotype이 affected / unaffected / unknown 중 하나인가
+      4) genotype(검사 결과)이 그 형태·성별의 표기인가 (예: 어머니에게 XaY는 오류)
 
-    Args:
-        case (dict[str, str]): read_case가 돌려준 {role: status}
+    멘델 법칙과의 모순(예: Y-연관인데 아버지는 환자, 친조부는 정상)은
+    여기서 보지 않고 genetics.calc_risk가 판정한다.
 
     Returns:
         list[str]: 오류 메시지 목록. 문제가 없으면 빈 리스트.
     """
     errors = []
+    mode = case.get("inheritance", "")
+    people = case.get("people", {})
 
-    # 1) 역할 확인
+    # 1) 유전 형태
+    mode_ok = mode in g.MODES
+    if not mode_ok:
+        errors.append(f"inheritance가 올바르지 않습니다: {mode!r} (가능한 값: {', '.join(g.MODES)})")
+
+    # 2) 역할
     for role in REQUIRED_ROLES:
-        if role not in case:
+        if role not in people:
             errors.append(f"역할이 없습니다: {role}")
-    for role in case:
+    for role in people:
         if role not in REQUIRED_ROLES:
             errors.append(f"알 수 없는 역할입니다: {role}")
 
-    # 2) status 값 확인 (status_to_genotype이 ValueError를 내는 값이 잘못된 값)
+    # 3), 4) 사람별 값
     for role in REQUIRED_ROLES:
-        if role in case:
+        if role not in people:
+            continue
+        phenotype, genotype = people[role]
+        if phenotype not in g.PHENOTYPES:
+            errors.append(f"{role}의 phenotype이 올바르지 않습니다: {phenotype!r}")
+        if genotype and mode_ok:
             try:
-                status_to_genotype(case[role])
-            except ValueError:
-                errors.append(f"{role}의 status가 올바르지 않습니다: {case[role]!r}")
-
-    # 앞 단계에서 문제가 있으면 모순 검사는 하지 않는다 (메시지가 뒤섞이는 것을 방지)
-    if errors:
-        return errors
-
-    # 3) 멘델 법칙과의 모순 검사 (아버지 쪽, 어머니 쪽 각각)
-    for parent, gf, gm in (
-        ("father", "paternal_grandfather", "paternal_grandmother"),
-        ("mother", "maternal_grandfather", "maternal_grandmother"),
-    ):
-        parent_gt = status_to_genotype(case[parent])
-        gf_gt = status_to_genotype(case[gf])
-        gm_gt = status_to_genotype(case[gm])
-        if gf_gt is None or gm_gt is None:
-            continue  # 조부모 정보가 부족하면 모순을 판단할 수 없다
-
-        if parent_gt is None:
-            # unknown 부모는 환자가 아니다 -> 조부모가 모두 aa면 불가능
-            try:
-                parent_genotype_dist(case[parent], case[gf], case[gm])
-            except ValueError:
-                errors.append(f"{parent}: 조부모가 모두 affected인데 {parent}가 환자가 아닙니다")
-        elif child_genotype_probs(gf_gt, gm_gt)[parent_gt] == 0:
-            errors.append(
-                f"{parent}({case[parent]})는 조부모({case[gf]} x {case[gm]})의 "
-                "자녀로 나올 수 없습니다 (멘델 법칙과 모순)"
-            )
+                g.parse_genotype(mode, g.SEX_OF_ROLE[role], genotype)
+            except ValueError as e:
+                errors.append(f"{role}: {e}")
     return errors
 
 
+def _round(p) -> float:
+    return round(float(p), 4)
+
+
 def analyze_case(case: dict) -> dict:
-    """한 가족의 발병 확률(최소, 최대)을 계산해 결과 한 줄로 돌려준다.
-
-    흐름: 부모 분포 계산(아버지, 어머니) -> calc_risk -> 결과 딕셔너리
-    case_id는 파일 이름에서 얻으므로 이 함수가 아니라 main이 붙인다.
-
-    Args:
-        case (dict[str, str]): read_case가 돌려준 {role: status}
+    """한 가족의 발병 확률을 계산해 요약 CSV 한 줄(case_id 제외)로 돌려준다.
 
     Returns:
-        dict[str, str | float]:
-            "risk_min" (float, 0.0~1.0, 소수 4자리), "risk_max" (float), "note" (str)
+        dict: SUMMARY_COLUMNS 중 case_id를 뺀 키. 확률은 0.0~1.0 float(소수 4자리).
+              carrier_min/max는 열성 형태가 아니면 빈 문자열.
 
     Raises:
-        ValueError: validate_case에서 오류가 나오는 입력인 경우
+        ValueError: 형식 오류가 있거나 멘델 법칙과 모순되는 입력인 경우
     """
     errors = validate_case(case)
     if errors:
         raise ValueError("; ".join(errors))
 
-    father_dist = parent_genotype_dist(
-        case["father"], case["paternal_grandfather"], case["paternal_grandmother"]
-    )
-    mother_dist = parent_genotype_dist(
-        case["mother"], case["maternal_grandfather"], case["maternal_grandmother"]
-    )
-    risk_min, risk_max = calc_risk(father_dist, mother_dist)
+    r = g.calc_risk(case["inheritance"], case["people"])
 
-    note = NOTE_DISCLAIMER
-    if abs(risk_max - risk_min) > 1e-9:
-        note = NOTE_RANGE + " / " + note
-    return {
-        "risk_min": round(risk_min, 4),
-        "risk_max": round(risk_max, 4),
+    is_range = any(lo != hi for lo, hi in (r["son"], r["daughter"], r["any"]))
+    note = NOTE_RANGE + " / " + NOTE_DISCLAIMER if is_range else NOTE_DISCLAIMER
+
+    row = {
+        "inheritance": case["inheritance"],
+        "disease": case.get("disease", ""),
+        "son_min": _round(r["son"][0]), "son_max": _round(r["son"][1]),
+        "daughter_min": _round(r["daughter"][0]), "daughter_max": _round(r["daughter"][1]),
+        "any_min": _round(r["any"][0]), "any_max": _round(r["any"][1]),
+        "carrier_min": "", "carrier_max": "",
+        "n_scenarios": r["n_scenarios"],
         "note": note,
     }
+    if r["carrier"] is not None:
+        row["carrier_min"] = _round(r["carrier"][0])
+        row["carrier_max"] = _round(r["carrier"][1])
+    return row
 
 
 def write_summary(results: list, path: str) -> None:
     """분석 결과들을 요약 CSV 한 파일로 저장한다.
 
-    열: case_id, risk_min, risk_max, note  (SUMMARY_COLUMNS 순서)
-    이미 파일이 있으면 덮어쓰고, 저장 폴더가 없으면 만든다.
+    열 순서는 SUMMARY_COLUMNS. 이미 파일이 있으면 덮어쓰고, 저장 폴더가 없으면 만든다.
     결과가 하나도 없어도 헤더 줄만 있는 파일을 만든다.
 
-    Args:
-        results (list[dict[str, str | float]]):
-            각 원소는 case_id, risk_min, risk_max, note 키를 가진 딕셔너리
-        path (str): 저장할 CSV 경로
-
-    Returns:
-        None
-
     Raises:
-        ValueError: 결과 딕셔너리에 필요한 키가 없거나 모르는 키가 있을 때
+        ValueError: 결과 딕셔너리에 필요한 키가 없거나 모르는 키가 있을 때 (파일을 만들지 않음)
     """
     for i, row in enumerate(results):
         missing = [c for c in SUMMARY_COLUMNS if c not in row]
@@ -249,11 +236,10 @@ def write_summary(results: list, path: str) -> None:
 def run_folder(input_folder: str, output_path: str) -> dict:
     """폴더 하나를 처리해 요약 CSV를 저장한다 (main이 부르는 작업 단위).
 
-    파일 하나에 문제가 있어도 전체를 멈추지 않고, 그 파일만 건너뛴 뒤 목록에 남긴다.
+    파일 하나에 문제가 있어도 전체를 멈추지 않고, 그 파일만 건너뛴 뒤 이유를 남긴다.
 
     Returns:
-        dict: {"done": 성공한 case_id 리스트,
-               "skipped": [(파일 이름, 이유), ...]}
+        dict: {"done": 성공한 case_id 리스트, "skipped": [(파일 이름, 이유), ...]}
     """
     results = []
     done = []
@@ -264,12 +250,8 @@ def run_folder(input_folder: str, output_path: str) -> dict:
         case_id = os.path.splitext(name)[0]
         try:
             case = read_case(path)
-            errors = validate_case(case)
-            if errors:
-                skipped.append((name, "; ".join(errors)))
-                continue
-            row = analyze_case(case)
-        except ValueError as e:      # read_case 오류(열 누락, role 중복 등)
+            row = analyze_case(case)      # 형식 오류·멘델 모순이면 ValueError
+        except ValueError as e:
             skipped.append((name, str(e)))
             continue
         row["case_id"] = case_id

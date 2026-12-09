@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+AD,synthetic,paternal_grandfather,unknown,,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
+AD,synthetic,paternal_grandmother,unknown,,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
+AD,synthetic,maternal_grandfather,unknown,,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
+AD,synthetic,maternal_grandmother,unknown,,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
+AD,synthetic,father,affected,Dd,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
+AD,synthetic,mother,affected,Dd,synthetic,synthetic test case: Dd x Dd -> 3/4 have D
