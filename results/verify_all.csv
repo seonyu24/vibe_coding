@@ -1,0 +1,6 @@
+﻿inheritance,n_inputs,n_computed,n_contradiction,n_match,n_mismatch,first_mismatch,seconds
+AR,46656,27225,19431,46656,0,,17.2
+AD,46656,27225,19431,46656,0,,17.2
+XLR,27000,14640,12360,27000,0,,4.9
+XLD,27000,14640,12360,27000,0,,5.1
+YL,8000,2295,5705,8000,0,,0.4
