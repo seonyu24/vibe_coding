@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+AD,Marfan syndrome,paternal_grandfather,unknown,,not_in_pedigree,Wang2018 IJG Marfan Fig1a
+AD,Marfan syndrome,paternal_grandmother,unknown,,not_in_pedigree,Wang2018 IJG Marfan Fig1a
+AD,Marfan syndrome,maternal_grandfather,unknown,,not_in_pedigree,Wang2018 IJG Marfan Fig1a
+AD,Marfan syndrome,maternal_grandmother,unknown,,not_in_pedigree,Wang2018 IJG Marfan Fig1a
+AD,Marfan syndrome,father,unaffected,,pedigree_figure,Wang2018 IJG Marfan Fig1a I-1
+AD,Marfan syndrome,mother,affected,,pedigree_figure,Wang2018 IJG Marfan Fig1a I-2

@@ -18,8 +18,8 @@ import sys
 
 import genetics as g
 
-# 입력 가계도 파일이 아닌 CSV (정답표). 폴더 안에 있어도 건너뛴다.
-EXCLUDED_FILES = {"expected_results.csv"}
+# 입력 가계도 파일이 아닌 CSV (정답표, 실제 자녀 관측표). 폴더 안에 있어도 건너뛴다.
+EXCLUDED_FILES = {"expected_results.csv", "observed_children.csv"}
 
 # 입력 CSV가 반드시 가져야 하는 열
 REQUIRED_COLUMNS = ("inheritance", "role", "phenotype")

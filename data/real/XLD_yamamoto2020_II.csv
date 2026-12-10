@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+XLD,X-linked hypophosphatemia,paternal_grandfather,unknown,,not_in_pedigree,Yamamoto2020 HGV XLH Fig1a
+XLD,X-linked hypophosphatemia,paternal_grandmother,unknown,,not_in_pedigree,Yamamoto2020 HGV XLH Fig1a
+XLD,X-linked hypophosphatemia,maternal_grandfather,unaffected,,pedigree_figure,Yamamoto2020 HGV XLH Fig1a I-1
+XLD,X-linked hypophosphatemia,maternal_grandmother,affected,,pedigree_figure,Yamamoto2020 HGV XLH Fig1a I-2
+XLD,X-linked hypophosphatemia,father,unaffected,XdY,tested,Yamamoto2020 HGV XLH Fig1a II-1 no PHEX mutation
+XLD,X-linked hypophosphatemia,mother,affected,XDXd,tested,Yamamoto2020 HGV XLH Fig1a II-2 heterozygous

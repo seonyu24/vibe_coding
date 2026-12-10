@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+YL,Y-linked hearing loss (TBL1Y),paternal_grandfather,unknown,,not_in_pedigree,DiStazio2018 EJHG TBL1Y Fig1a
+YL,Y-linked hearing loss (TBL1Y),paternal_grandmother,unknown,,not_in_pedigree,DiStazio2018 EJHG TBL1Y Fig1a
+YL,Y-linked hearing loss (TBL1Y),maternal_grandfather,affected,,pedigree_figure,DiStazio2018 EJHG TBL1Y Fig1a III-1
+YL,Y-linked hearing loss (TBL1Y),maternal_grandmother,unaffected,,pedigree_figure,DiStazio2018 EJHG TBL1Y Fig1a III-2
+YL,Y-linked hearing loss (TBL1Y),father,unaffected,XY,tested,DiStazio2018 EJHG TBL1Y Fig1a IV-4 wild type
+YL,Y-linked hearing loss (TBL1Y),mother,unaffected,,pedigree_figure,DiStazio2018 EJHG TBL1Y Fig1a IV-3

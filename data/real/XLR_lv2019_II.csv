@@ -1,0 +1,7 @@
+inheritance,disease,role,phenotype,genotype,evidence,source
+XLR,hemophilia B,paternal_grandfather,unknown,,not_in_pedigree,Lv2019 Medicine hemophilia B Fig1
+XLR,hemophilia B,paternal_grandmother,unknown,,not_in_pedigree,Lv2019 Medicine hemophilia B Fig1
+XLR,hemophilia B,maternal_grandfather,unaffected,XAY,tested,Lv2019 Medicine hemophilia B Fig1 I-1
+XLR,hemophilia B,maternal_grandmother,unaffected,XAXa,tested,Lv2019 Medicine hemophilia B Fig1 I-2
+XLR,hemophilia B,father,unaffected,XAY,tested,Lv2019 Medicine hemophilia B Fig1 II-2 no F9 mutation
+XLR,hemophilia B,mother,unaffected,XAXa,tested,Lv2019 Medicine hemophilia B Fig1 II-3 heterozygous carrier

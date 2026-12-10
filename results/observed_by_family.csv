@@ -1,0 +1,34 @@
+﻿case_id,inheritance,disease,n_children,n_excluded,observed_affected,expected_min,expected_max,z
+AD_wang2018_p1_I,AD,Marfan syndrome,6,0,3,3.0,6.0,
+AD_wang2018_p1_II-1,AD,Marfan syndrome,4,0,1,2.0,2.0,-1.0
+AD_wang2018_p1_II-11,AD,Marfan syndrome,3,0,0,0.0,0.0,
+AD_wang2018_p1_II-3,AD,Marfan syndrome,3,0,2,1.5,1.5,0.58
+AD_wang2018_p1_II-5,AD,Marfan syndrome,3,0,0,0.0,0.0,
+AD_wang2018_p1_II-7,AD,Marfan syndrome,0,1,0,0.0,0.0,
+AD_wang2018_p1_II-9,AD,Marfan syndrome,1,0,0,0.0,0.0,
+AD_wang2018_p1_III-11,AD,Marfan syndrome,1,0,0,0.0,0.0,
+AD_wang2018_p1_III-12,AD,Marfan syndrome,1,0,0,0.5,0.5,-1.0
+AD_wang2018_p1_III-17,AD,Marfan syndrome,1,0,1,0.5,0.5,1.0
+AD_wang2018_p1_III-2,AD,Marfan syndrome,1,0,0,0.0,0.0,
+AD_wang2018_p1_III-4,AD,Marfan syndrome,0,1,0,0.0,0.0,
+AD_wang2018_p1_III-6,AD,Marfan syndrome,1,0,0,0.0,0.0,
+AD_wang2018_p1_III-8,AD,Marfan syndrome,1,0,0,0.5,0.5,-1.0
+AD_wang2018_p2_I,AD,Marfan syndrome,3,1,2,1.5,3.0,
+AD_wang2018_p2_II-2,AD,Marfan syndrome,1,0,0,0.0,0.0,
+AD_wang2018_p2_II-4,AD,Marfan syndrome,1,0,1,0.5,0.5,1.0
+AD_wang2018_p2_II-6,AD,Marfan syndrome,0,1,0,0.0,0.0,
+AD_wang2018_p3_II,AD,Marfan syndrome,1,0,1,0.5,0.5,1.0
+XLD_yamamoto2020_I,XLD,X-linked hypophosphatemia,4,0,1,2.0,4.0,
+XLD_yamamoto2020_II,XLD,X-linked hypophosphatemia,3,1,1,1.5,1.5,-0.58
+XLR_lv2019_I,XLR,hemophilia B,4,0,1,1.0,1.0,0.0
+XLR_lv2019_II,XLR,hemophilia B,1,1,0,0.5,0.5,-1.0
+YL_distazio2018_I,YL,Y-linked hearing loss (TBL1Y),1,4,1,1.0,1.0,
+YL_distazio2018_II-1,YL,Y-linked hearing loss (TBL1Y),3,0,3,3.0,3.0,
+YL_distazio2018_III-1,YL,Y-linked hearing loss (TBL1Y),2,0,1,1.0,1.0,
+YL_distazio2018_III-4,YL,Y-linked hearing loss (TBL1Y),2,1,2,2.0,2.0,
+YL_distazio2018_IV-1,YL,Y-linked hearing loss (TBL1Y),2,0,0,0.0,0.0,
+YL_distazio2018_IV-3,YL,Y-linked hearing loss (TBL1Y),3,0,0,0.0,0.0,
+YL_distazio2018_IV-5,YL,Y-linked hearing loss (TBL1Y),1,1,1,1.0,1.0,
+YL_distazio2018_IV-7,YL,Y-linked hearing loss (TBL1Y),2,0,1,1.0,1.0,
+case01_shao2020_gen1,AR,cystic fibrosis,1,1,1,0.25,0.25,1.73
+case02_shao2020_gen2,AR,cystic fibrosis,2,0,0,0.0,1.0,

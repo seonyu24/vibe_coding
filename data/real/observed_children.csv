@@ -1,0 +1,77 @@
+case_id,child_id,sex,phenotype,is_proband,note
+case01_shao2020_gen1,II-son,M,affected,yes,proband
+case01_shao2020_gen1,II-daughter,F,affected,no,"sister, compound heterozygous"
+case02_shao2020_gen2,III-son,M,unaffected,no,c.400A>G carrier
+case02_shao2020_gen2,III-daughter,F,unaffected,no,c.400A>G carrier
+AD_wang2018_p1_I,II-1,F,affected,no,
+AD_wang2018_p1_I,II-3,F,affected,no,
+AD_wang2018_p1_I,II-5,F,unaffected,no,
+AD_wang2018_p1_I,II-7,F,affected,no,
+AD_wang2018_p1_I,II-9,M,unaffected,no,
+AD_wang2018_p1_I,II-11,M,unaffected,no,
+AD_wang2018_p1_II-1,III-1,M,unaffected,no,
+AD_wang2018_p1_II-1,III-2,M,unaffected,no,
+AD_wang2018_p1_II-1,III-4,M,affected,no,
+AD_wang2018_p1_II-1,III-6,M,unaffected,no,
+AD_wang2018_p1_II-3,III-8,M,affected,no,
+AD_wang2018_p1_II-3,III-11,F,unaffected,no,
+AD_wang2018_p1_II-3,III-12,M,affected,no,
+AD_wang2018_p1_II-5,III-14,M,unaffected,no,
+AD_wang2018_p1_II-5,III-15,M,unaffected,no,
+AD_wang2018_p1_II-5,III-16,F,unaffected,no,
+AD_wang2018_p1_II-7,III-17,M,affected,yes,proband
+AD_wang2018_p1_II-9,III-19,F,unaffected,no,
+AD_wang2018_p1_II-11,III-20,F,unaffected,no,
+AD_wang2018_p1_II-11,III-21,F,unaffected,no,
+AD_wang2018_p1_II-11,III-22,M,unaffected,no,
+AD_wang2018_p1_III-2,IV-1,F,unaffected,no,
+AD_wang2018_p1_III-4,IV-2,F,unknown,no,marked '?' in figure
+AD_wang2018_p1_III-6,IV-3,M,unaffected,no,
+AD_wang2018_p1_III-8,IV-4,F,unaffected,no,
+AD_wang2018_p1_III-11,IV-5,F,unaffected,no,
+AD_wang2018_p1_III-12,IV-6,M,unaffected,no,
+AD_wang2018_p1_III-17,IV-7,F,affected,no,
+AD_wang2018_p2_I,II-1,M,affected,no,
+AD_wang2018_p2_I,II-2,M,unaffected,no,
+AD_wang2018_p2_I,II-4,M,affected,yes,proband
+AD_wang2018_p2_I,II-6,M,affected,no,
+AD_wang2018_p2_II-2,III-1,M,unaffected,no,
+AD_wang2018_p2_II-4,III-2,M,affected,no,
+AD_wang2018_p2_II-6,III-3,M,unknown,no,marked '?' in figure
+AD_wang2018_p3_II,III-1,F,affected,no,
+XLR_lv2019_I,II-1,M,affected,no,deceased patient
+XLR_lv2019_I,II-3,F,unaffected,no,tested carrier
+XLR_lv2019_I,II-4,M,unaffected,no,
+XLR_lv2019_I,II-5,F,unaffected,no,
+XLR_lv2019_II,III-1,M,affected,yes,proband
+XLR_lv2019_II,III-2,M,unaffected,no,"fetus, prenatal test wild type"
+XLD_yamamoto2020_I,II-a,F,unaffected,no,unnumbered sister
+XLD_yamamoto2020_I,II-b,F,unaffected,no,unnumbered sister
+XLD_yamamoto2020_I,II-c,F,unaffected,no,unnumbered sister
+XLD_yamamoto2020_I,II-2,F,affected,no,
+XLD_yamamoto2020_II,III-1,M,unaffected,no,age 5
+XLD_yamamoto2020_II,III-2,M,affected,yes,proband
+XLD_yamamoto2020_II,III-3,M,unaffected,no,"age 1, not genotyped"
+XLD_yamamoto2020_II,III-4,F,affected,no,"age 0, tested heterozygous"
+YL_distazio2018_I,II-1,M,affected,no,
+YL_distazio2018_I,II-3,M,unknown,no,"deceased, status not shown"
+YL_distazio2018_I,II-4,M,unknown,no,"deceased, status not shown"
+YL_distazio2018_I,II-5,F,unknown,no,"deceased, status not shown"
+YL_distazio2018_I,II-6,M,unknown,no,"deceased, status not shown"
+YL_distazio2018_II-1,III-1,M,affected,no,
+YL_distazio2018_II-1,III-3,M,affected,no,
+YL_distazio2018_II-1,III-4,M,affected,no,
+YL_distazio2018_III-1,IV-1,M,affected,no,mutation confirmed
+YL_distazio2018_III-1,IV-3,F,unaffected,no,
+YL_distazio2018_III-4,IV-5,M,affected,no,
+YL_distazio2018_III-4,IV-7,M,affected,no,
+YL_distazio2018_III-4,IV-9,M,affected,yes,proband
+YL_distazio2018_IV-1,V-1,F,unaffected,no,
+YL_distazio2018_IV-1,V-2,F,unaffected,no,
+YL_distazio2018_IV-3,V-3,F,unaffected,no,
+YL_distazio2018_IV-3,V-4,F,unaffected,no,
+YL_distazio2018_IV-3,V-5,M,unaffected,no,wild type
+YL_distazio2018_IV-5,V-6,M,unknown,no,"'?': carries variant, no hearing loss yet at age 17"
+YL_distazio2018_IV-5,V-7,M,affected,no,
+YL_distazio2018_IV-7,V-8,M,affected,no,
+YL_distazio2018_IV-7,V-9,F,unaffected,no,
