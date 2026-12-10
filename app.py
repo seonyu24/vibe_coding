@@ -13,9 +13,20 @@ import streamlit as st
 import calculator as calc
 import genetics as g
 import plot_results as pr
+import prepare_diseases as pdz
 
 DIRECT = "직접 입력"
 EXAMPLES = dict(calc.example_cases())
+
+
+@st.cache_data
+def get_diseases():
+    """Orphanet에서 정제한 멘델 유전 질환 목록 (data/diseases.csv). 없으면 빈 목록."""
+    return pdz.load_diseases()
+
+
+DISEASES = get_diseases()
+DISEASE_BY_LABEL = {calc.disease_label(r): r for r in DISEASES}
 PHENOTYPE_ORDER = ["unknown", "affected", "unaffected"]
 DEFAULT_PHENOTYPE = {"father": "unaffected", "mother": "unaffected"}   # 나머지는 unknown
 
@@ -29,6 +40,7 @@ def init_state():
     st.session_state.setdefault("example", DIRECT)
     st.session_state.setdefault("mode", "AR")
     st.session_state.setdefault("disease", "")
+    st.session_state.setdefault("disease_pick", calc.DISEASE_NONE)
     for role in g.ROLES:
         st.session_state.setdefault(f"{role}_ph", DEFAULT_PHENOTYPE.get(role, "unknown"))
         st.session_state.setdefault(f"{role}_gt", calc.NO_TEST)
@@ -40,11 +52,22 @@ def apply_example():
     if label == DIRECT:
         return
     mode, disease, choices = calc.load_example(EXAMPLES[label])
+    st.session_state["disease_pick"] = calc.DISEASE_NONE
     st.session_state["mode"] = mode
     st.session_state["disease"] = disease
     for role, (phenotype, genotype) in choices.items():
         st.session_state[f"{role}_ph"] = phenotype
         st.session_state[f"{role}_gt"] = genotype
+
+
+def apply_disease():
+    """질환을 고르면 유전 형태와 질환 이름을 자동으로 채운다."""
+    label = st.session_state["disease_pick"]
+    if label == calc.DISEASE_NONE:
+        return
+    row = DISEASE_BY_LABEL[label]
+    st.session_state["mode"] = row["inheritance"]
+    st.session_state["disease"] = row["name"]
 
 
 def person_input(role, mode):
@@ -81,8 +104,11 @@ with st.sidebar:
                 "- 유전자 검사 결과는 아는 경우에만 고릅니다\n"
                 "- 조부모 정보가 없으면 '모름'으로 두면 됩니다")
 
-# 1. 유전 형태
-st.subheader("1. 유전 형태")
+# 1. 질환과 유전 형태
+st.subheader("1. 질환과 유전 형태")
+if DISEASES:
+    st.selectbox(f"질환 검색 (Orphanet 멘델 유전 질환 {len(DISEASES):,}개, 글자를 입력하면 찾아 줍니다)",
+                 calc.disease_options(DISEASES), key="disease_pick", on_change=apply_disease)
 c1, c2 = st.columns(2)
 with c1:
     st.selectbox("유전 형태", list(g.MODES), key="mode",
@@ -90,6 +116,12 @@ with c1:
 with c2:
     st.text_input("질환 이름 (선택)", key="disease")
 mode = st.session_state["mode"]
+picked = DISEASE_BY_LABEL.get(st.session_state["disease_pick"])
+if picked:
+    st.caption(calc.disease_note(picked))
+    if picked["inheritance"] != mode:
+        st.warning(f"고른 질환은 Orphanet에서 {g.MODE_NAMES[picked['inheritance']]}으로 분류되어 있는데, "
+                   f"유전 형태를 {g.MODE_NAMES[mode]}으로 바꾸었습니다.")
 
 # 2. 가계도
 st.subheader("2. 가계도")
@@ -154,4 +186,5 @@ st.download_button("결과 CSV 내려받기", data=csv_text.encode("utf-8-sig"),
 
 st.divider()
 st.caption("계산 방법과 검증 결과: GitHub 저장소의 SPEC.md, README.md 참고. "
-           "실제 가계도 예시 출처: data/real/SOURCES.md")
+           "실제 가계도 예시 출처: data/real/SOURCES.md. "
+           "질환 목록: Orphanet/Orphadata 'Natural history of rare diseases' (CC BY 4.0)")

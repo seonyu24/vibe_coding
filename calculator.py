@@ -175,6 +175,36 @@ def result_csv(mode, disease, people, case_id="web_input"):
 
 
 # ---------------------------------------------------------------------------
+# Orphanet 질환 목록 (data/diseases.csv)
+# ---------------------------------------------------------------------------
+
+DISEASE_NONE = "직접 선택 (아래에서 유전 형태 고르기)"
+
+# 이 발병 시기가 있으면 '늦게 나타날 수 있음' 안내를 붙인다
+LATE_ONSET = ("Adolescent", "Adult", "Elderly", "All ages")
+
+
+def disease_label(row):
+    """질환 검색 목록에 보일 글자. 예) 'Cystic fibrosis (AR)'"""
+    return f"{row['name']} ({row['inheritance']})"
+
+
+def disease_options(rows):
+    """검색 목록: 맨 앞은 '직접 선택', 나머지는 질환 이름순."""
+    return [DISEASE_NONE] + [disease_label(r) for r in rows]
+
+
+def disease_note(row):
+    """고른 질환의 출처·발병 시기 안내 문장."""
+    onset = row.get("age_of_onset") or "정보 없음"
+    note = (f"ORPHA:{row['orphacode']} · 유전 형태 {g.MODE_NAMES[row['inheritance']]} · 평균 발병 시기: {onset} "
+            f"(출처: Orphanet, CC BY 4.0)")
+    if any(word in onset for word in LATE_ONSET):
+        note += " — 청소년기 이후에 나타날 수 있어, 아직 증상이 없는 가족도 실제로는 환자일 수 있습니다."
+    return note
+
+
+# ---------------------------------------------------------------------------
 # 예시 불러오기
 # ---------------------------------------------------------------------------
 

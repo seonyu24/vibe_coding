@@ -101,6 +101,32 @@ class TestCsvAndExamples(unittest.TestCase):
                 self.assertIn(genotype, calc.genotype_options(mode, role), (label, role))
 
 
+class TestDiseaseHelpers(unittest.TestCase):
+
+    ROW = {"orphacode": "399", "name": "Huntington disease", "inheritance": "AD",
+           "disorder_group": "Disorder", "age_of_onset": "Adolescent; Adult; Childhood; Elderly"}
+
+    def test_label_and_options(self):
+        self.assertEqual(calc.disease_label(self.ROW), "Huntington disease (AD)")
+        self.assertEqual(calc.disease_options([self.ROW]), [calc.DISEASE_NONE, "Huntington disease (AD)"])
+
+    def test_note_mentions_source_and_late_onset(self):
+        note = calc.disease_note(self.ROW)
+        self.assertIn("ORPHA:399", note)
+        self.assertIn("Orphanet", note)
+        self.assertIn("청소년기 이후", note)
+
+    def test_no_late_onset_note_for_childhood(self):
+        row = dict(self.ROW, age_of_onset="Infancy")
+        self.assertNotIn("청소년기 이후", calc.disease_note(row))
+
+    def test_real_labels_are_unique(self):
+        import prepare_diseases as pdz
+        rows = pdz.load_diseases()
+        labels = [calc.disease_label(r) for r in rows]
+        self.assertEqual(len(labels), len(set(labels)))
+
+
 class TestChildOutcomePlot(unittest.TestCase):
 
     def test_exact_result_has_two_bars(self):

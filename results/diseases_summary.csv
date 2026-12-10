@@ -1,0 +1,19 @@
+﻿category,count
+전체 질환,7790
+제외: 멘델 유전 아님: Not applicable,1547
+제외: 유전 형태 정보 없음,843
+제외: 유전 형태가 2개 이상,784
+제외: 질환 묶음(개별 질환 아님),329
+제외: 멘델 유전 아님: Unknown,301
+제외: 멘델 유전 아님: Multigenic/multifactorial,82
+제외: 멘델 유전 아님: Mitochondrial inheritance,17
+제외: 멘델 유전 아님: No data available,15
+제외: 멘델 유전 아님: Semi-dominant,4
+제외: 멘델 유전 아님: Not yet documented,1
+제외: 멘델 유전 아님: Oligogenic,1
+포함 (멘델 유전 5가지),3866
+포함: AR,2169
+포함: AD,1382
+포함: XLR,254
+포함: XLD,60
+포함: YL,1
