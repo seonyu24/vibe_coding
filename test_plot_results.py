@@ -127,3 +127,49 @@ class TestMain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+V2_HEADER = ("case_id,inheritance,disease,son_min,son_max,daughter_min,daughter_max,"
+             "any_min,any_max,carrier_min,carrier_max,n_scenarios,note\n")
+
+
+class TestSummaryByMode(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_read_summary_v2(self):
+        from plot_results import read_summary_v2
+        p = write_text(self.tmp.name, "s.csv", V2_HEADER + "YL_x,YL,,1.0,1.0,0.0,0.0,0.5,0.5,,,1,memo\n")
+        rows = read_summary_v2(p)
+        self.assertEqual((rows[0]["son_min"], rows[0]["daughter_max"]), (1.0, 0.0))
+
+    def test_read_summary_v2_rejects_v1_file(self):
+        from plot_results import read_summary_v2
+        p = write_text(self.tmp.name, "s.csv", "case_id,risk_min,risk_max,note\na,0.25,0.25,x\n")
+        with self.assertRaises(ValueError):
+            read_summary_v2(p)
+
+    def test_short_case_name(self):
+        from plot_results import short_case_name
+        self.assertEqual(short_case_name("AD_wang2018_p1_I", "AD"), "wang2018_p1_I")
+        self.assertEqual(short_case_name("case01_shao2020_gen1", "AR"), "case01_shao2020_gen1")
+
+    def test_plot_summary_by_mode_creates_png(self):
+        from plot_results import plot_summary_by_mode
+        rows = [{"case_id": "a", "inheritance": "AR", "son_min": 0.25, "son_max": 0.25,
+                 "daughter_min": 0.25, "daughter_max": 0.25},
+                {"case_id": "b", "inheritance": "XLR", "son_min": 0.0, "son_max": 0.5,
+                 "daughter_min": 0.0, "daughter_max": 0.0}]
+        out = os.path.join(self.tmp.name, "out", "g.png")
+        plot_summary_by_mode(rows, out, "t")
+        self.assertTrue(os.path.getsize(out) > 0)
+
+    def test_main_uses_v2_layout_for_v2_csv(self):
+        p = write_text(self.tmp.name, "s.csv", V2_HEADER + "x,XLR,,0.5,0.5,0.0,0.0,0.25,0.25,0.25,0.25,1,m\n")
+        out = os.path.join(self.tmp.name, "g.png")
+        main([p, out])
+        self.assertTrue(os.path.isfile(out))

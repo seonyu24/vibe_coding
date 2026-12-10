@@ -1,6 +1,6 @@
 # 실행 명세서 v2 — 가계도 기반 멘델 유전병 발병 확률 계산기
 
-작성일: 2026-12-08 · 이전 버전(v1, 상염색체 열성 전용)은 GitHub `week03` 태그에 보존
+작성일: 2026-12-08 · 갱신: 2026-12-10 (구현 결과 반영) · 이전 버전(v1, 상염색체 열성 전용)은 `week03/` 기록과 커밋 `c5da8db` 참고
 
 ---
 
@@ -167,26 +167,49 @@ carrier_min, carrier_max, n_scenarios, note`
 | `run_simulations(scenarios, n, seed)` | list, int, int | list[dict]: 계산값, 관측값, 오차, 표준오차 |
 
 - 조부모 유전자형을 정하고, 생식세포를 `random`으로 뽑아 부모를 만든다. 부모가 입력 표현형과 맞지 않으면 버리고(조건부 확률을 표본으로 구현) 자녀를 만든다.
-- 시나리오 수십 개 × 가족 10,000개 → 관측 비율이 계산값의 ±3 표준오차 안에 있는지 확인.
+- 조부모 조합 756개 × 가족 10,000개 → 관측 비율이 계산값의 ±4 표준오차 안에 있는지 확인(비교 1,512건이라 우연한 실패를 피하려고 4로 정함). 계산값이 0 또는 1이면 정확히 같아야 통과.
 - 출력: `results/simulation.csv`, `results/simulation.png`(계산값 vs 관측값 산점도)
 
 ### ⑤ `prepare_diseases.py` — 질환 목록 (대량 데이터 ③)
 
 - 입력: Orphadata 자연사 데이터(질환별 발병 연령·유전 형태, XML). 사용자가 orphadata.com에서 직접 내려받아 `data/raw/`에 둔다.
 - 유전 형태가 멘델 유전 5가지 중 **정확히 하나**인 질환만 남긴다(다인자·미토콘드리아·복수 형태 제외).
-- 출력: `data/diseases.csv` (`orphacode, name, inheritance`) + 형태별 질환 수 요약
+- 출력: `data/diseases.csv` (`orphacode, name, inheritance, disorder_group, age_of_onset`) + `results/diseases_summary.csv`(제외 이유별·형태별 질환 수)
 - 출처 표기: Orphanet/Orphadata, CC BY 4.0
 
 ### ⑥ `plot_results.py` — 그래프
 
-- `plot_child_outcome(result)` → matplotlib Figure: 아들·딸 누적 막대(웹과 공유)
-- `plot_summary_bars(rows, out_path)` → 케이스별 성별 미정 발병 확률 막대(범위는 빗금)
+- `plot_child_outcome(result)` → matplotlib Figure: 아들·딸의 환자/보인자/정상 누적 막대(웹 계산기용). 범위면 최소·최대 경우를 나란히
+- `read_summary_v2(path)`, `plot_summary_by_mode(rows, out_path, title)` → 케이스별 아들·딸 발병 확률을 유전 형태별 칸으로 나눈 막대(범위는 빗금). 출력: `results/risk_real.png`, `results/risk_test.png`
+- v1 형식 요약 CSV를 위한 `read_summary`, `plot_risk_bars`도 남겨 둠
 
-### ⑦ `app.py` — Streamlit 웹 계산기 (5절 화면)
+### ⑦ `compare_observed.py` — 실제 자녀 결과와 비교
+
+| 함수 | 입력 | 반환 |
+|---|---|---|
+| `read_observed(path)` | str | dict[case_id, list[자녀]] — `data/real/observed_children.csv` |
+| `usable(child)` | dict | bool: 발단자가 아니고 상태를 아는 자녀만 True |
+| `compare_family(case, children)` | dict, list | dict: 자녀 수, 실제 환자 수, 기대 환자 수(최소·최대)와 분산 |
+| `consistent(...)` | | bool: 실제 환자 수가 '기대 범위 ± 표준편차 2배' 안인가 |
+| `run()` | | (가족별 행, 유전 형태별 요약 행) |
+
+- 이미 태어난 자녀는 계산 입력에 넣지 않고, 계산값과 비교하는 데만 쓴다.
+- 발단자(proband)는 확인 편향(환자가 있어서 가계도가 보고됨) 때문에 비교에서 뺀다.
+- 출력: `results/observed_by_family.csv`, `results/observed_summary.csv`, `results/observed_vs_expected.png`
+
+### ⑧ `calculator.py` + `app.py` — 웹 계산기 (5절 화면)
+
+- `calculator.py`: 화면과 분리한 보조 함수 (Streamlit 없이 테스트 가능)
+  - 입력: `genotype_options`, `build_people`
+  - 설명: `dist_text`, `uncertain_parents`, `range_reason`, `scenario_rows`, `parent_pairs`, `punnett`, `short_range`, `korean_message`
+  - 질환 목록: `disease_label`, `disease_options`, `disease_note`
+  - 내려받기·예시: `result_csv`, `example_cases`, `load_example`
+- `app.py`: 위 함수들을 Streamlit 화면에 배치. 실행: `python -m streamlit run app.py`
 
 ### 테스트 (unittest)
 
-`test_genetics.py`, `test_run_pipeline.py`, `test_simulate.py`, `test_plot_results.py`
+`test_genetics.py`, `test_run_pipeline.py`, `test_verify_all.py`, `test_simulate.py`, `test_compare_observed.py`,
+`test_prepare_diseases.py`, `test_calculator.py`, `test_plot_results.py` — 모두 173개 통과 (2026-12-10)
 
 ## 7. 손계산 정답표 (단위 테스트 기준값)
 
@@ -218,41 +241,43 @@ carrier_min, carrier_max, n_scenarios, note`
 
 v1의 test01~08은 새 형식으로 바꿔 AR 테스트로 계속 쓴다.
 
-## 8. 데이터 구성
+## 8. 데이터 구성 (구현 결과)
 
-| 종류 | 규모 | 역할 |
-|---|---|---|
-| 질환 목록 (Orphanet) | 수천 개 질환 | 계산기의 질환 선택, 형태별 분포 분석 |
-| 전수 검사 입력 | 형태별 수만 가지, 총 수십만 가지 | 계산 엔진이 모든 입력에서 맞는지 검증 |
-| 시뮬레이션 가족 | 시나리오 수십 개 × 10,000 = 수십만 가족 | 계산값이 실제 무작위 유전과 맞는지 검증 |
-| 손계산 가상 케이스 | 약 20개 | 단위 테스트 정답 |
-| 논문 실제 사례 | CF 3개(+ 시간 되면 다른 형태) | 실제 가계도 적용 시연 |
+| 종류 | 실제 규모 | 역할 | 결과 |
+|---|---|---|---|
+| 논문 실제 가계도 | 논문 6편, 가족 34개 (유전 형태 5가지 모두) | 실제 가계도에 적용 | 34개 모두 멘델 모순 없이 계산됨 |
+| 실제로 태어난 자녀 | 가족 30개의 자녀 63명 (발단자·상태 미상 제외) | 계산값과 실제 결과 비교 | 5가지 형태 모두 기대 범위 ± 2SD 안 |
+| Orphanet 질환 목록 | 7,790개 중 멘델 유전 한 가지인 3,866개 | 계산기 질환 검색, 적용 범위 분석 | AR 2,169 · AD 1,382 · XLR 254 · XLD 60 · YL 1 |
+| 전수 검사 입력 | 155,312가지 | 따로 짠 계산과 비교 | 불일치 0건 |
+| 시뮬레이션 | 조부모 조합 756개 × 10,000가족 = 자녀 7,560,000명 | 무작위 유전과 비교 | 1,512건 모두 통과 |
+| 손계산 가상 케이스 | 25개 (모순 3개 포함) | 단위 테스트 정답 | 정답표와 모두 일치 |
+
+논문별 가족 수와 데이터 작성 원칙: `data/real/SOURCES.md`
 
 ## 9. 폴더 구조
 
 ```
 vibe_coding/
 ├─ SPEC.md
-├─ genetics.py, run_pipeline.py, simulate.py, verify_all.py, prepare_diseases.py, plot_results.py, app.py
-├─ test_genetics.py, test_run_pipeline.py, test_simulate.py, test_plot_results.py
-├─ data/real/      논문 사례
+├─ genetics.py, run_pipeline.py, verify_all.py, simulate.py, compare_observed.py,
+│  prepare_diseases.py, plot_results.py, calculator.py, app.py
+├─ test_*.py       단위 테스트 (8개 파일)
+├─ data/real/      논문 가계도 34개 + observed_children.csv + SOURCES.md
 ├─ data/test/      손계산 가상 케이스 + expected_results.csv
 ├─ data/raw/       Orphadata 원본(GitHub에는 올리지 않아도 됨)
 ├─ data/diseases.csv
 └─ results/        요약 CSV, 검증 결과, 그래프
 ```
 
-## 10. 일정
+## 10. 진행 기록
 
 | 날짜 | 작업 |
 |---|---|
-| 12/8 화 | 이 명세서 확정 |
-| 12/9 수 | `genetics.py`(AR·AD·YL·XLR) + `test_genetics.py` |
-| 12/10 목 | XLD, `verify_all.py`, `simulate.py`, `run_pipeline.py` 수정 |
-| 12/11 금 | `prepare_diseases.py`, `app.py`, `plot_results.py`, GitHub 정리 |
-| 12/12 토 | 최종 발표 준비 |
+| 12/8 | 이 명세서 작성 |
+| 12/9~12/10 | `genetics.py`, `run_pipeline.py` v2, 가상 케이스 25개, `verify_all.py`, `simulate.py`, 논문 가계도 추가, `compare_observed.py`, `app.py`, `prepare_diseases.py`, 그래프 정리 |
+| 12/11 | 계산기 화면 다듬기, 최종 정리 |
 
-밀리면 빼는 순서: 웹 배포 → XLD("설계만") → 질환 목록(형태 직접 선택으로 대체).
+계획에서 바뀐 점: '실제 자녀 결과와 비교'(⑦)를 새로 넣었다. 전수 검사와 시뮬레이션은 계산이 정확하다는 근거일 뿐 실제 데이터가 아니므로, 실제 가계도에서 예측이 맞는지 확인하는 단계가 필요했다. 웹 배포는 하지 않고 노트북에서 실행한다.
 
 ## 11. v1에서 바뀐 점
 
@@ -260,5 +285,6 @@ vibe_coding/
 - status 열 하나 → phenotype(표현형) + genotype(검사 결과) 두 열. inheritance·disease 열 추가.
 - unknown 처리를 "조부모 경우의 수 나열 + 조건부 확률"로 일반화. 조부모 중 한 명만 알려진 경우도 이제 추정에 반영.
 - 멘델 모순 검사를 calc_risk로 옮김(형태마다 규칙을 따로 쓰지 않음).
+- 실제 가계도 3개(CF) → 34개(5가지 형태), 실제 자녀 결과와의 비교 추가.
 - 검증 데이터 확대: 전수 검사, 시뮬레이션, 질환 목록.
 - 웹 계산기 추가.
