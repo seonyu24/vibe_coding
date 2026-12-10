@@ -139,6 +139,60 @@ def plot_risk_bars(results: list, out_path: str, title: str = "Predicted disease
     plt.close(fig)                    # 메모리 정리 (여러 장을 그릴 때 필수)
 
 
+OUTCOME_COLORS = {"affected": "#c53030", "carrier": "#ed8936", "unaffected": "#a0aec0"}
+OUTCOME_NAMES = {"affected": "Affected", "carrier": "Carrier", "unaffected": "Unaffected"}
+
+
+def _outcome_bars(result):
+    """그래프에 그릴 막대 목록 [(이름, {"affected": p, "carrier": p, "unaffected": p})].
+
+    범위가 아니면 아들·딸 2개. 범위면 발병 확률이 가장 낮은 조부모 조합과 가장 높은 조합을
+    각각 그려 아들·딸 4개 막대가 된다.
+    """
+    scenarios = result["scenarios"]
+    bars = []
+    for key, name in (("son", "Son"), ("daughter", "Daughter")):
+        lo, hi = result[key]
+        if lo == hi:
+            bars.append((name, scenarios[0]["outcome"][key]))
+        else:
+            low_s = min(scenarios, key=lambda s: s["outcome"][key]["affected"])
+            high_s = max(scenarios, key=lambda s: s["outcome"][key]["affected"])
+            bars.append((f"{name} (min)", low_s["outcome"][key]))
+            bars.append((f"{name} (max)", high_s["outcome"][key]))
+    return bars
+
+
+def plot_child_outcome(result):
+    """웹 계산기용: 아들·딸 각각의 환자/보인자/정상 확률을 가로 누적 막대로 그린다.
+
+    Args:
+        result (dict): genetics.calc_risk의 반환값
+
+    Returns:
+        matplotlib.figure.Figure
+    """
+    bars = _outcome_bars(result)
+    fig, ax = plt.subplots(figsize=(7, 0.7 * len(bars) + 1.2))
+    names = [b[0] for b in bars][::-1]          # 위에서부터 Son, Daughter 순서
+    outcomes = [b[1] for b in bars][::-1]
+    left = [0.0] * len(bars)
+    for kind in ("affected", "carrier", "unaffected"):
+        widths = [float(o[kind]) for o in outcomes]
+        ax.barh(names, widths, left=left, color=OUTCOME_COLORS[kind], label=OUTCOME_NAMES[kind],
+                edgecolor="white")
+        for i, w in enumerate(widths):
+            if w >= 0.08:
+                ax.text(left[i] + w / 2, i, f"{w:.2f}", ha="center", va="center", fontsize=9, color="white")
+        left = [l + w for l, w in zip(left, widths)]
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Probability")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.35 if len(bars) <= 2 else -0.18),
+              ncol=3, fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
 def main(argv=None) -> None:
     """실행 진입점.
 
