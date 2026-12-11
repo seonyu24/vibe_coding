@@ -149,6 +149,109 @@ def short_range(rng):
     return f"{float(lo):.2f} ~ {float(hi):.2f}"
 
 
+OUTCOME_LABELS = {"affected": "환자", "carrier": "보인자", "unaffected": "정상"}
+OUTCOME_ORDER = ("affected", "carrier", "unaffected")
+
+
+def outcome_rows(result):
+    """자녀 상태 분포 그래프에 쓸 표. 한 줄 = 막대 하나의 한 조각.
+
+    범위가 아니면 막대는 아들·딸 2개. 범위면 발병 확률이 가장 낮은 조부모 조합과 가장 높은 조합을
+    따로 그려 아들·딸 각각 2개씩 4개가 된다.
+    반환: [{"자녀", "상태", "확률", "시작", "끝", "가운데", "표시", "순서"}]
+    """
+    rows = []
+    for key, name in (("son", "아들"), ("daughter", "딸")):
+        lo, hi = result[key]
+        if lo == hi:
+            bars = [(name, result["scenarios"][0]["outcome"][key])]
+        else:
+            low = min(result["scenarios"], key=lambda s: s["outcome"][key]["affected"])
+            high = max(result["scenarios"], key=lambda s: s["outcome"][key]["affected"])
+            bars = [(f"{name} · 가장 낮은 경우", low["outcome"][key]),
+                    (f"{name} · 가장 높은 경우", high["outcome"][key])]
+        for bar, outcome in bars:
+            start = 0.0
+            for order, kind in enumerate(OUTCOME_ORDER):
+                p = float(outcome[kind])
+                rows.append({"자녀": bar, "상태": OUTCOME_LABELS[kind], "확률": p,
+                             "시작": start, "끝": start + p, "가운데": start + p / 2,
+                             "표시": percent(p) if p >= 0.08 else "", "순서": order})
+                start += p
+    return rows
+
+
+CARRIER_NOTE = "보인자: 증상은 없지만 질병 유전자를 하나 가지고 있어 자녀에게 물려줄 수 있는 사람"
+RANGE_NOTE = "범위: 정보가 부족한 경우, 가능한 모든 조합에서 계산한 확률의 최솟값 ~ 최댓값"
+
+
+def is_range(result):
+    """정보가 부족해 확률이 하나로 정해지지 않았는지."""
+    return any(result[key][0] != result[key][1] for key in ("son", "daughter"))
+
+
+def outcome_table(result, include_any=False):
+    """자녀 상태 분포 표. 한 줄 = 아들 / 딸, 칸 = 환자·보인자·정상 확률 범위 (min, max).
+
+    조부모 조합마다 자녀 상태 확률이 다를 수 있으므로, 각 칸은 모든 조합에서의 (최솟값, 최댓값)이다.
+    include_any=True면 '성별 미정'(아들과 딸이 반반이라고 보고 평균) 줄도 넣는다.
+    화면과 결과 그림에서는 아들·딸만 보여 준다 (성별 미정은 두 값의 평균이라 새 정보가 없음).
+    반환: [{"자녀": str, "affected": (min, max), "carrier": (min, max), "unaffected": (min, max)}]
+    """
+    def per_scenario(outcome, key, kind):
+        if key == "any":
+            return (outcome["son"][kind] + outcome["daughter"][kind]) / 2
+        return outcome[key][kind]
+
+    table = []
+    rows = [("son", "아들"), ("daughter", "딸")] + ([("any", "성별 미정")] if include_any else [])
+    for key, name in rows:
+        row = {"자녀": name}
+        for kind in OUTCOME_ORDER:
+            values = [per_scenario(s["outcome"], key, kind) for s in result["scenarios"]]
+            row[kind] = (min(values), max(values))
+        table.append(row)
+    return table
+
+
+def has_carrier(table):
+    """보인자가 나올 수 있는 결과인지 (우성·Y-연관이면 보인자 칸은 항상 0%라 숨긴다)."""
+    return any(row["carrier"][1] > 0 for row in table)
+
+
+def table_notes(result):
+    """분포 표 아래 설명. 보인자 칸이 있을 때 보인자 설명, 결과가 범위일 때 범위 설명."""
+    notes = []
+    if has_carrier(outcome_table(result)):
+        notes.append(CARRIER_NOTE)
+    if is_range(result):
+        notes.append(RANGE_NOTE)
+    return notes
+
+
+def filter_rows(rows, query):
+    """'계산 과정 보기' 표에서 query가 들어 있는 줄만 남긴다. 대소문자를 구분한다 (DD와 Dd는 다른 유전자형).
+    query가 비어 있으면 모든 줄을 돌려준다."""
+    query = query.strip()
+    if not query:
+        return list(rows)
+    return [row for row in rows if any(query in str(value) for value in row.values())]
+
+
+def percent(p):
+    """확률을 백분율 글자로. 예) 1/4 -> '25%', 1/9 -> '11.1%', 2/3 -> '66.7%'"""
+    text = f"{float(p) * 100:.1f}".rstrip("0").rstrip(".")
+    return f"{text}%"
+
+
+def percent_range(rng):
+    """결과 칸의 큰 숫자. 예) (0, 1/4) -> '0% ~ 25%', (1/9, 1/9) -> '11.1%'"""
+    lo, hi = rng
+    if lo == hi:
+        return percent(lo)
+    return f"{percent(lo)} ~ {percent(hi)}"
+
+
 def korean_message(message):
     """오류 메시지 속 영어 역할·표현형 이름을 한글로 바꾼다.
     (긴 이름부터 바꿔야 'paternal_grandfather' 안의 'father'가 먼저 바뀌지 않는다)"""

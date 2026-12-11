@@ -75,6 +75,90 @@ class TestExplanations(unittest.TestCase):
         self.assertEqual(calc.short_range((F(0), F(1, 4))), "0.00 ~ 0.25")
         self.assertEqual(calc.short_range((F(1, 9), F(1, 9))), "0.11")
 
+    def test_outcome_rows_exact(self):
+        result = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))
+        rows = calc.outcome_rows(result)
+        self.assertEqual(sorted({r["자녀"] for r in rows}), ["딸", "아들"])
+        son = {r["상태"]: r for r in rows if r["자녀"] == "아들"}
+        self.assertAlmostEqual(son["환자"]["확률"], 0.5)
+        self.assertEqual(son["환자"]["표시"], "50%")
+        self.assertAlmostEqual(son["정상"]["시작"], 0.5)
+        self.assertAlmostEqual(son["정상"]["끝"], 1.0)
+
+    def test_outcome_rows_range_has_low_and_high(self):
+        result = g.calc_risk("AR", family(father=("affected", ""), mother=("unaffected", "")))
+        names = {r["자녀"] for r in calc.outcome_rows(result)}
+        self.assertEqual(names, {"아들 · 가장 낮은 경우", "아들 · 가장 높은 경우",
+                                 "딸 · 가장 낮은 경우", "딸 · 가장 높은 경우"})
+
+    def test_outcome_rows_each_bar_sums_to_one(self):
+        result = g.calc_risk("AD", family(father=("affected", ""), mother=("unaffected", "")))
+        totals = {}
+        for r in calc.outcome_rows(result):
+            totals[r["자녀"]] = totals.get(r["자녀"], 0) + r["확률"]
+        for total in totals.values():
+            self.assertAlmostEqual(total, 1.0)
+
+    def test_outcome_table_matches_calc_risk(self):
+        for mode, fam in (("AR", family(father=("affected", ""), mother=("unaffected", ""))),
+                          ("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa"))),
+                          ("AD", family(father=("affected", ""), mother=("unaffected", "")))):
+            with self.subTest(mode=mode):
+                result = g.calc_risk(mode, fam)
+                table = {row["자녀"]: row for row in calc.outcome_table(result, include_any=True)}
+                self.assertEqual(table["아들"]["affected"], result["son"])
+                self.assertEqual(table["딸"]["affected"], result["daughter"])
+                self.assertEqual(table["성별 미정"]["affected"], result["any"])
+                if result["carrier"] is not None:
+                    self.assertEqual(table["성별 미정"]["carrier"], result["carrier"])
+
+    def test_outcome_table_xlr_values(self):
+        result = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))
+        table = {row["자녀"]: row for row in calc.outcome_table(result)}
+        self.assertEqual(table["아들"]["affected"], (F(1, 2), F(1, 2)))
+        self.assertEqual(table["아들"]["carrier"], (F(0), F(0)))           # 아들은 보인자가 될 수 없음
+        self.assertEqual(table["딸"]["carrier"], (F(1, 2), F(1, 2)))
+        self.assertTrue(calc.has_carrier(calc.outcome_table(result)))
+
+    def test_outcome_table_son_daughter_only(self):
+        xlr = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))
+        self.assertEqual([r["자녀"] for r in calc.outcome_table(xlr)], ["아들", "딸"])
+        with_any = calc.outcome_table(xlr, include_any=True)
+        self.assertEqual(with_any[2]["자녀"], "성별 미정")
+        self.assertEqual(with_any[2]["affected"], (F(1, 4), F(1, 4)))      # (1/2 + 0) / 2
+
+    def test_table_notes(self):
+        ar_range = g.calc_risk("AR", family(father=("affected", ""), mother=("unaffected", "")))
+        self.assertEqual(calc.table_notes(ar_range), [calc.CARRIER_NOTE, calc.RANGE_NOTE])
+        xlr_exact = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))
+        self.assertEqual(calc.table_notes(xlr_exact), [calc.CARRIER_NOTE])
+        ad_range = g.calc_risk("AD", family(father=("affected", ""), mother=("unaffected", "")))
+        self.assertEqual(calc.table_notes(ad_range), [calc.RANGE_NOTE])          # 우성: 보인자 없음
+
+    def test_has_carrier_false_for_dominant(self):
+        result = g.calc_risk("AD", family(father=("affected", ""), mother=("unaffected", "")))
+        self.assertFalse(calc.has_carrier(calc.outcome_table(result)))
+
+    def test_filter_rows_case_sensitive(self):
+        rows = [{"아버지 (추정)": "Dd 1", "어머니 (추정)": "dd 1/2, Dd 1/2"},
+                {"아버지 (추정)": "DD 1/3, Dd 2/3", "어머니 (추정)": "dd 1"}]
+        self.assertEqual(calc.filter_rows(rows, "DD"), [rows[1]])      # Dd, dd는 찾지 않음
+        self.assertEqual(calc.filter_rows(rows, "Dd"), rows)
+        self.assertEqual(calc.filter_rows(rows, "dd 1"), rows)
+        self.assertEqual(calc.filter_rows(rows, "XAXa"), [])
+        self.assertEqual(calc.filter_rows(rows, "  "), rows)            # 빈 검색어 = 전체
+
+    def test_percent(self):
+        self.assertEqual(calc.percent(F(1, 4)), "25%")
+        self.assertEqual(calc.percent(F(1, 9)), "11.1%")
+        self.assertEqual(calc.percent(F(2, 3)), "66.7%")
+        self.assertEqual(calc.percent(F(0)), "0%")
+        self.assertEqual(calc.percent(F(1)), "100%")
+
+    def test_percent_range(self):
+        self.assertEqual(calc.percent_range((F(0), F(1, 4))), "0% ~ 25%")
+        self.assertEqual(calc.percent_range((F(1, 9), F(1, 9))), "11.1%")
+
     def test_korean_message(self):
         msg = "paternal_grandfather: 표현형(unaffected) / father: 표현형(affected)"
         self.assertEqual(calc.korean_message(msg), "친할아버지: 표현형(정상) / 아버지: 표현형(환자)")

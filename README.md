@@ -1,6 +1,6 @@
 # 가계도 기반 멘델 유전병 발병 확률 계산기
 
-조부모와 부모의 상태를 담은 3세대 가계도 정보로, 태어날 자녀의 유전병 발병 확률(0.0~1.0)을 아들·딸·성별 미정으로 나누어 계산하는 프로그램입니다.
+조부모와 부모의 상태를 담은 3세대 가계도 정보로, 태어날 자녀의 유전병 발병 확률(0.0~1.0)을 아들·딸로 나누어 계산하는 프로그램입니다.
 프로그래밍기반데이터분석 수업의 바이브 코딩 프로젝트로, 멘델의 분리 법칙과 우열의 원리를 소프트웨어로 구현하고 검증하는 것을 목표로 합니다.
 
 > ⚠️ **실제 진단 근거로 사용할 수 없습니다.** 멘델 유전 100%, 침투도 100%를 가정하며 새로운 돌연변이와 이미 태어난 자녀 정보는 반영하지 않습니다.
@@ -21,14 +21,14 @@
 | 모든 입력 조합 전수 검사 | 155,312가지 | 따로 짠 계산과 불일치 0건 |
 | 몬테카를로 시뮬레이션 | 자녀 7,560,000명 (조부모 조합 756개) | 1,512건 모두 계산값과 일치 (±4 표준오차) |
 | 공개 질환 목록 분석 | Orphanet 7,790개 질환 | 멘델 유전 한 가지인 질환 3,866개 (AR 2,169 · AD 1,382 · XLR 254 · XLD 60 · YL 1) |
-| 단위 테스트 | 손계산 가상 케이스 25개 포함 | 173개 통과 |
+| 단위 테스트 | 손계산 가상 케이스 25개 포함 | 200개 통과 |
 
 ## 실행 방법
 
 ```bash
 pip install -r requirements.txt
 
-python -m streamlit run app.py   # 웹 계산기 (브라우저에서 localhost:8501)
+python -m streamlit run app.py   # 웹 계산기 (브라우저에서 localhost:8501, 결과 CSV·그림 내려받기)
 
 python run_pipeline.py           # data/real, data/test → results/summary_*.csv
 python plot_results.py           # results/risk_*.png
@@ -52,7 +52,9 @@ python -m unittest -v            # 전체 테스트
 ├─ simulate.py           몬테카를로 시뮬레이션
 ├─ prepare_diseases.py   Orphanet 질환 목록 정리
 ├─ plot_results.py       그래프
-├─ calculator.py         웹 계산기 보조 함수
+├─ calculator.py         웹 계산기 보조 함수 (백분율, 분포 표, 검색 등)
+├─ pedigree_view.py      웹 계산기의 가계도 기호·분포 표
+├─ result_image.py       내려받는 결과 그림(PNG)
 ├─ app.py                웹 계산기 (Streamlit)
 ├─ test_*.py             단위 테스트
 ├─ data/real/            논문 실제 가계도 + 실제 자녀 결과 + 출처(SOURCES.md)

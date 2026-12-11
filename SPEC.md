@@ -115,13 +115,18 @@ carrier_min, carrier_max, n_scenarios, note`
 
 ### 웹 계산기 화면 (`app.py`, Streamlit)
 
-1. 입력: 질환 검색(질환 목록에서 고르면 유전 형태 자동 선택) 또는 유전 형태 직접 선택,
-   6명의 표현형과 (선택) 검사 결과
-2. 핵심 결과: 아들 / 딸 / 성별 미정 발병 확률. 소수와 분수(예: `0.1111 (1/9)`)를 함께, 범위면 `0.0 ~ 0.5`와 이유
-3. 자녀 상태 분포 그래프: 아들·딸 각각 환자/보인자/정상 가로 누적 막대(범위면 빗금)
-4. 계산 과정 보기(펼치기): 부모 유전자형 추정 분포, 퍼넷 사각형 표, 가능한 조부모 조합 수
-5. 결과 CSV 내려받기 버튼
-6. 진단 불가 문구 상시 표시
+1. 입력: 질환 검색(질환 목록에서 고르면 유전 형태 자동 선택) 또는 유전 형태 직접 선택
+2. 가계도 = 입력 화면: 6명이 가계도 모양으로 놓인 카드. 카드마다 가계도 기호(□ 남성, ○ 여성 / 환자는 칠함,
+   검사로 확인된 보인자는 가운데 점, 모름은 ?)와 입력 칸 2개(표현형, 유전자 검사 결과). 맨 아래 '자녀(◇, 앞으로 태어날 아이)'
+   카드에 아들·딸 발병 확률
+3. 핵심 결과: 아들 / 딸 발병 확률. 백분율(예: `11.1%`)을 크게, 소수와 분수(`0.1111 (1/9)`)를 작게.
+   범위면 `0% ~ 50%`와 그 이유
+   '성별 미정'(아들:딸 = 1:1 평균)은 아들·딸 값의 평균일 뿐이라 화면에서는 빼고 CSV에만 남김
+4. 자녀 상태별 확률 표: 아들·딸 × 환자/보인자/정상 확률(범위). 보인자가 없는 유전 형태는 보인자 칸을 뺌.
+   표 아래 설명: 보인자 칸이 있으면 보인자 뜻, 결과가 범위면 범위 뜻
+5. 계산 과정 보기(펼치기): 가능한 조부모 조합 표(대소문자를 구분하는 유전자형 검색), 퍼넷 사각형 표
+6. 내려받기: 결과 CSV, 결과 그림 PNG(가계도 + 분포 표 한 장)
+7. 진단 불가 문구 상시 표시
 
 ## 6. 모듈과 함수 입출력 계약
 
@@ -197,19 +202,25 @@ carrier_min, carrier_max, n_scenarios, note`
 - 발단자(proband)는 확인 편향(환자가 있어서 가계도가 보고됨) 때문에 비교에서 뺀다.
 - 출력: `results/observed_by_family.csv`, `results/observed_summary.csv`, `results/observed_vs_expected.png`
 
-### ⑧ `calculator.py` + `app.py` — 웹 계산기 (5절 화면)
+### ⑧ `calculator.py` + `pedigree_view.py` + `result_image.py` + `app.py` — 웹 계산기 (5절 화면)
 
 - `calculator.py`: 화면과 분리한 보조 함수 (Streamlit 없이 테스트 가능)
   - 입력: `genotype_options`, `build_people`
   - 설명: `dist_text`, `uncertain_parents`, `range_reason`, `scenario_rows`, `parent_pairs`, `punnett`, `short_range`, `korean_message`
+  - 백분율·분포 표·검색: `percent`, `percent_range`, `outcome_table`, `has_carrier`, `is_range`,
+    `table_notes`, `filter_rows`(대소문자 구분)
   - 질환 목록: `disease_label`, `disease_options`, `disease_note`
   - 내려받기·예시: `result_csv`, `example_cases`, `load_example`
+- `pedigree_view.py`: 가계도 기호(`symbol_img`, `child_img`), 세대 연결선(`connector_img`), 분포 표(`outcome_table_html`)를
+  HTML 글자로 만든다 (Streamlit 없이 테스트 가능)
+- `result_image.py`: 내려받는 결과 그림(PNG). `make_result_figure` → 가계도 + 분포 표, `result_png` → PNG 바이트
 - `app.py`: 위 함수들을 Streamlit 화면에 배치. 실행: `python -m streamlit run app.py`
 
 ### 테스트 (unittest)
 
 `test_genetics.py`, `test_run_pipeline.py`, `test_verify_all.py`, `test_simulate.py`, `test_compare_observed.py`,
-`test_prepare_diseases.py`, `test_calculator.py`, `test_plot_results.py` — 모두 173개 통과 (2026-12-10)
+`test_prepare_diseases.py`, `test_calculator.py`, `test_pedigree_view.py`, `test_result_image.py`, `test_plot_results.py`
+— 모두 200개 통과 (2026-12-11)
 
 ## 7. 손계산 정답표 (단위 테스트 기준값)
 
@@ -260,8 +271,8 @@ v1의 test01~08은 새 형식으로 바꿔 AR 테스트로 계속 쓴다.
 vibe_coding/
 ├─ SPEC.md
 ├─ genetics.py, run_pipeline.py, verify_all.py, simulate.py, compare_observed.py,
-│  prepare_diseases.py, plot_results.py, calculator.py, app.py
-├─ test_*.py       단위 테스트 (8개 파일)
+│  prepare_diseases.py, plot_results.py, calculator.py, pedigree_view.py, result_image.py, app.py
+├─ test_*.py       단위 테스트 (10개 파일)
 ├─ data/real/      논문 가계도 34개 + observed_children.csv + SOURCES.md
 ├─ data/test/      손계산 가상 케이스 + expected_results.csv
 ├─ data/raw/       Orphadata 원본(GitHub에는 올리지 않아도 됨)
@@ -275,7 +286,7 @@ vibe_coding/
 |---|---|
 | 12/8 | 이 명세서 작성 |
 | 12/9~12/10 | `genetics.py`, `run_pipeline.py` v2, 가상 케이스 25개, `verify_all.py`, `simulate.py`, 논문 가계도 추가, `compare_observed.py`, `app.py`, `prepare_diseases.py`, 그래프 정리 |
-| 12/11 | 계산기 화면 다듬기, 최종 정리 |
+| 12/11 | 계산기 화면 다듬기: 가계도 모양 입력, 백분율, 분포 표, 결과 그림(PNG), 대소문자 구분 검색 |
 
 계획에서 바뀐 점: '실제 자녀 결과와 비교'(⑦)를 새로 넣었다. 전수 검사와 시뮬레이션은 계산이 정확하다는 근거일 뿐 실제 데이터가 아니므로, 실제 가계도에서 예측이 맞는지 확인하는 단계가 필요했다. 웹 배포는 하지 않고 노트북에서 실행한다.
 
