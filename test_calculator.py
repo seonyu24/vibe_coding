@@ -42,6 +42,23 @@ class TestExplanations(unittest.TestCase):
         self.assertEqual(calc.dist_text("AR", {("N", "N"): F(1, 3), ("M", "N"): F(2, 3)}), "AA 1/3, Aa 2/3")
         self.assertEqual(calc.dist_text("XLR", {("XN", "Y"): F(1)}), "XAY 1")
 
+    def test_range_example(self):
+        r = g.calc_risk("AR", family(father=("affected", ""), mother=("unaffected", "")))
+        self.assertEqual(calc.range_example("AR", r), "어머니가 AA이면 0%, 어머니가 Aa(보인자)이면 50%")
+        self.assertIn("예를 들어 어머니가 AA이면 0%", calc.range_reason("AR", r))
+        self.assertIn("조부모 조합에 따라 가능한 값은", calc.range_reason("AR", r))
+        exact = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))
+        self.assertEqual(calc.range_example("XLR", exact), "")
+
+    def test_possible_values_include_middle_values(self):
+        """범위의 양 끝뿐 아니라 그 사이 값도 가능하다 (case02: 0%, 25%, 33.3%, 50%)."""
+        ex = dict(calc.example_cases())
+        key = [k for k in ex if "case02" in k][0]
+        mode, _, choices = calc.load_example(ex[key])
+        r = g.calc_risk(mode, calc.build_people(choices))
+        self.assertEqual(calc.possible_values(r), "0%, 25%, 33.3%, 50%")
+        self.assertIn("가능한 값은 0%, 25%, 33.3%, 50%입니다", calc.range_reason(mode, r))
+
     def test_range_reason_names_uncertain_parent(self):
         r = g.calc_risk("AR", family(father=("affected", ""), mother=("unaffected", "")))
         self.assertEqual(calc.uncertain_parents(r), ["mother"])
@@ -154,6 +171,13 @@ class TestExplanations(unittest.TestCase):
         self.assertEqual(calc.percent(F(2, 3)), "66.7%")
         self.assertEqual(calc.percent(F(0)), "0%")
         self.assertEqual(calc.percent(F(1)), "100%")
+        self.assertEqual(calc.percent(F(1, 16)), "6.3%")          # 6.25 → 반올림 6.3
+        self.assertEqual(calc.percent(0.5), "50%")                # 소수(float)도 받음
+
+    def test_fraction_text(self):
+        self.assertEqual(calc.fraction_text((F(1, 9), F(1, 9))), "1/9")
+        self.assertEqual(calc.fraction_text((F(0), F(1, 2))), "0 ~ 1/2")
+        self.assertEqual(calc.fraction_text((F(1), F(1))), "1")
 
     def test_percent_range(self):
         self.assertEqual(calc.percent_range((F(0), F(1, 4))), "0% ~ 25%")

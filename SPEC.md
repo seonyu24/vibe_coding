@@ -119,11 +119,13 @@ carrier_min, carrier_max, n_scenarios, note`
 2. 가계도 = 입력 화면: 6명이 가계도 모양으로 놓인 카드. 카드마다 가계도 기호(□ 남성, ○ 여성 / 환자는 칠함,
    검사로 확인된 보인자는 가운데 점, 모름은 ?)와 입력 칸 2개(표현형, 유전자 검사 결과). 맨 아래 '자녀(◇, 앞으로 태어날 아이)'
    카드에 아들·딸 발병 확률
-3. 핵심 결과: 아들 / 딸 발병 확률. 백분율(예: `11.1%`)을 크게, 소수와 분수(`0.1111 (1/9)`)를 작게.
-   범위면 `0% ~ 50%`와 그 이유
+3. 핵심 결과 = 자녀 상태별 확률 표 하나: 칸 = 아들 / 딸, 줄 = 환자(발병 확률) / 보인자 / 정상.
+   맨 윗줄 환자(발병 확률)를 큰 빨간 백분율(예: `11.1%`)로, 그 아래 정확한 값(분수, `1/9`)을 작게.
+   범위면 `0% ~ 50%`와 함께 표 아래에 이유, 실제 예시(예: 어머니가 AA이면 0%, Aa(보인자)이면 50%),
+   조부모 조합에 따라 가능한 값(예: 0%, 25%, 33.3%, 50%). 범위는 "둘 중 하나"가 아니라 그 사이 값도 가능함을 보여 줌.
+   가계도의 자녀 카드에도 아들·딸 발병 확률을 보여 줌 (입력하는 동안 바로 확인). 결과 그림(PNG)의 가계도에는 적지 않음
    '성별 미정'(아들:딸 = 1:1 평균)은 아들·딸 값의 평균일 뿐이라 화면에서는 빼고 CSV에만 남김
-4. 자녀 상태별 확률 표: 아들·딸 × 환자/보인자/정상 확률(범위). 보인자가 없는 유전 형태는 보인자 칸을 뺌.
-   표 아래 설명: 보인자 칸이 있으면 보인자 뜻, 결과가 범위면 범위 뜻
+4. 보인자가 없는 유전 형태(우성, Y-연관)는 보인자 줄을 뺌. 표 아래 설명: 보인자 줄이 있으면 보인자 뜻, 결과가 범위면 범위 뜻
 5. 계산 과정 보기(펼치기): 가능한 조부모 조합 표(대소문자를 구분하는 유전자형 검색), 퍼넷 사각형 표
 6. 내려받기: 결과 CSV, 결과 그림 PNG(가계도 + 분포 표 한 장)
 7. 진단 불가 문구 상시 표시
@@ -207,7 +209,7 @@ carrier_min, carrier_max, n_scenarios, note`
 - `calculator.py`: 화면과 분리한 보조 함수 (Streamlit 없이 테스트 가능)
   - 입력: `genotype_options`, `build_people`
   - 설명: `dist_text`, `uncertain_parents`, `range_reason`, `scenario_rows`, `parent_pairs`, `punnett`, `short_range`, `korean_message`
-  - 백분율·분포 표·검색: `percent`, `percent_range`, `outcome_table`, `has_carrier`, `is_range`,
+  - 백분율·분포 표·검색: `percent`, `percent_range`, `fraction_text`, `outcome_table`, `has_carrier`, `is_range`, `range_example`, `possible_values`,
     `table_notes`, `filter_rows`(대소문자 구분)
   - 질환 목록: `disease_label`, `disease_options`, `disease_note`
   - 내려받기·예시: `result_csv`, `example_cases`, `load_example`
@@ -220,7 +222,7 @@ carrier_min, carrier_max, n_scenarios, note`
 
 `test_genetics.py`, `test_run_pipeline.py`, `test_verify_all.py`, `test_simulate.py`, `test_compare_observed.py`,
 `test_prepare_diseases.py`, `test_calculator.py`, `test_pedigree_view.py`, `test_result_image.py`, `test_plot_results.py`
-— 모두 200개 통과 (2026-12-11)
+— 모두 203개 통과 (2026-12-12)
 
 ## 7. 손계산 정답표 (단위 테스트 기준값)
 

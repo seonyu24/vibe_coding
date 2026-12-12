@@ -207,18 +207,13 @@ if error is not None:
     st.error(f"계산할 수 없습니다: {calc.korean_message(str(error))}")
     st.stop()
 
-for col, (key, label) in zip(st.columns(2), (("son", "아들 발병 확률"), ("daughter", "딸 발병 확률"))):
-    with col:
-        st.metric(label, calc.percent_range(result[key]))    # 큰 숫자는 백분율
-        st.caption(g.range_text(result[key]))                # 정확한 값(소수·분수)은 아래 작은 글씨로
-
-reason = calc.range_reason(mode, result)
+# 자녀 상태별 확률 표 하나로 결과를 보여 준다 (맨 윗줄 = 아들·딸 발병 확률, 크게).
+# 제목은 따로 달지 않는다: 바로 위 '3. 결과'와 표의 머리글만으로 무슨 표인지 알 수 있다.
+st.html(pv.outcome_table_html(result))
+reason = calc.range_reason(mode, result)       # 범위일 때: 왜 범위인지 + 실제 예시
 if reason:
     st.info(reason)
-
-st.markdown("**자녀 상태별 확률**")
-st.html(pv.outcome_table_html(result))
-notes = calc.table_notes(result)               # 보인자 칸이 있으면 보인자 설명, 범위면 범위 설명
+notes = calc.table_notes(result)               # 보인자 줄이 있으면 보인자 뜻, 범위면 범위 뜻
 if notes:
     st.caption("  \n".join(notes))
 

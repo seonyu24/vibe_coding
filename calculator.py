@@ -9,6 +9,8 @@
 """
 
 import csv
+from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 import io
 import os
 
@@ -90,14 +92,64 @@ def uncertain_parents(result):
     return roles
 
 
+def _parent_condition(mode, scenario, roles):
+    """한 조부모 조합에서 불확실한 부모의 유전자형을 글자로. 예) '어머니가 Aa(보인자)'"""
+    parts = []
+    for role in roles:
+        dist = scenario[f"{role}_dist"]
+        if len(dist) == 1:
+            gt = next(iter(dist))
+            text = g.format_genotype(mode, gt) + ("(보인자)" if g.is_carrier(mode, gt) else "")
+            parts.append(f"{ROLE_LABELS[role]}가 {text}")
+        else:
+            parts.append(f"{ROLE_LABELS[role]} 유전자형이 {dist_text(mode, dist).replace(', ', '·')}")
+    return ", ".join(parts)
+
+
+def range_example(mode, result):
+    """범위의 양 끝이 어떤 경우인지 실제 예로 보여 주는 문장. 범위가 아니면 빈 문자열.
+
+    예) '어머니가 AA이면 0%, 어머니가 Aa(보인자)이면 50%'
+    아들·딸 중 범위가 있는 쪽(둘 다면 아들)을 기준으로, 발병 확률이 가장 낮은 조합과 가장 높은 조합을 고른다.
+    """
+    if all(lo == hi for lo, hi in (result["son"], result["daughter"])):
+        return ""
+    key = "son" if result["son"][0] != result["son"][1] else "daughter"
+    who = "" if result["son"] == result["daughter"] else ("아들 " if key == "son" else "딸 ")
+    roles = uncertain_parents(result) or ["father", "mother"]
+    low = min(result["scenarios"], key=lambda s: s["outcome"][key]["affected"])
+    high = max(result["scenarios"], key=lambda s: s["outcome"][key]["affected"])
+    lo_p, hi_p = low["outcome"][key]["affected"], high["outcome"][key]["affected"]
+    return (f"{_parent_condition(mode, low, roles)}이면 {who}{percent(lo_p)}, "
+            f"{_parent_condition(mode, high, roles)}이면 {who}{percent(hi_p)}")
+
+
+def possible_values(result, limit=8):
+    """범위일 때 조부모 조합에 따라 가능한 발병 확률 값들을 글자로. 예) '0%, 25%, 33.3%, 50%'
+
+    아들·딸 중 범위가 있는 쪽(둘 다면 아들) 기준. 값이 limit개보다 많으면 앞부분과 마지막 값만 보여 준다.
+    """
+    key = "son" if result["son"][0] != result["son"][1] else "daughter"
+    values = sorted({s["outcome"][key]["affected"] for s in result["scenarios"]})
+    texts = [percent(v) for v in values]
+    if len(texts) > limit:
+        texts = texts[:limit - 1] + ["…", texts[-1]]
+    return ", ".join(texts)
+
+
 def range_reason(mode, result):
     """결과가 범위일 때 보여 줄 설명 문장. 범위가 아니면 빈 문자열."""
     if all(lo == hi for lo, hi in (result["son"], result["daughter"], result["any"])):
         return ""
     roles = uncertain_parents(result)
     names = ", ".join(ROLE_LABELS[r] for r in roles) or "조부모"
-    return (f"{names}의 유전자형을 하나의 확률로 정할 수 없어서(검사 결과나 조부모 정보 부족) "
-            f"가능한 경우 {result['n_scenarios']}가지 중 가장 낮은 값과 가장 높은 값을 범위로 보여 줍니다.")
+    example = range_example(mode, result)
+    if example:
+        who = "" if result["son"] == result["daughter"] else (
+            "아들 " if result["son"][0] != result["son"][1] else "딸 ")
+        what = f"가능한 {who}발병 확률은" if who else "가능한 값은"
+        example = f" 예를 들어 {example}이고, 조부모 조합에 따라 {what} {possible_values(result)}입니다."
+    return f"{names}의 유전자형을 확정할 수 없어(검사 결과나 조부모 정보 부족) 확률이 하나로 정해지지 않습니다.{example}"
 
 
 def scenario_rows(mode, result, limit=30):
@@ -239,9 +291,17 @@ def filter_rows(rows, query):
 
 
 def percent(p):
-    """확률을 백분율 글자로. 예) 1/4 -> '25%', 1/9 -> '11.1%', 2/3 -> '66.7%'"""
-    text = f"{float(p) * 100:.1f}".rstrip("0").rstrip(".")
+    """확률을 백분율 글자로 (소수 첫째 자리에서 반올림). 예) 1/4 -> '25%', 1/9 -> '11.1%', 1/16 -> '6.3%'"""
+    exact = Decimal(Fraction(p).numerator * 100) / Decimal(Fraction(p).denominator)
+    text = str(exact.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+    text = text.rstrip("0").rstrip(".") if "." in text else text
     return f"{text}%"
+
+
+def fraction_text(rng):
+    """정확한 값(분수). 예) (1/9, 1/9) -> '1/9', (0, 1/2) -> '0 ~ 1/2'. 백분율은 반올림이라 분수를 함께 보여 준다."""
+    lo, hi = rng
+    return str(lo) if lo == hi else f"{lo} ~ {hi}"
 
 
 def percent_range(rng):

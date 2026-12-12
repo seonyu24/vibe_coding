@@ -60,10 +60,12 @@ class TestOutcomeTable(unittest.TestCase):
     def test_recessive_shows_carrier_column(self):
         result = g.calc_risk("AR", family(father=("affected", ""), mother=("unaffected", "")))
         html = pv.outcome_table_html(result)
-        for word in ("아들", "딸", "환자", "보인자", "정상"):
+        for word in ("아들", "딸", "환자 (발병 확률)", "보인자", "정상"):
             self.assertIn(word, html)
         self.assertNotIn("성별 미정", html)
         self.assertIn(calc.percent_range(result["son"]), html)
+        self.assertIn(calc.fraction_text(result["son"]), html)              # 정확한 값(분수)
+        self.assertLess(html.index("환자"), html.index("보인자"))            # 환자 줄이 맨 위
 
     def test_x_linked_has_no_any_row(self):
         result = g.calc_risk("XLR", family(father=("unaffected", ""), mother=("unaffected", "XAXa")))

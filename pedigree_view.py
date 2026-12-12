@@ -77,25 +77,36 @@ def connector_img(links, ink=INK_LIGHT, height=38):
 
 
 def outcome_table_html(result):
-    """자녀 상태별 확률 표 (아들 / 딸 × 환자 / 보인자 / 정상).
+    """자녀 상태별 확률 표. 칸 = 아들 / 딸, 줄 = 환자(발병 확률, 크게) / 보인자 / 정상.
 
-    보인자가 나올 수 없는 결과(우성, Y-연관 등)는 보인자 칸을 뺀다.
+    환자 줄은 큰 빨간 백분율과 그 아래 정확한 값(분수)을 보여 준다.
+    보인자가 나올 수 없는 결과(우성, Y-연관 등)는 보인자 줄을 뺀다.
     """
     table = calc.outcome_table(result)
     kinds = [k for k in calc.OUTCOME_ORDER if k != "carrier" or calc.has_carrier(table)]
     line = "border-bottom:1px solid rgba(128,128,128,.3)"
-    head = "".join(
-        f'<th style="text-align:center;padding:8px 14px;{line}">'
-        f'<span style="display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;'
-        f'background:{OUTCOME_COLORS[k]}"></span>{calc.OUTCOME_LABELS[k]}</th>' for k in kinds)
+
+    def label(kind, size):
+        square = (f'<span style="display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;'
+                  f'background:{OUTCOME_COLORS[kind]}"></span>')
+        name = calc.OUTCOME_LABELS[kind] + (" (발병 확률)" if kind == "affected" else "")
+        return f'<td style="padding:10px 14px;font-size:{size}px;font-weight:700;{line}">{square}{name}</td>'
+
+    head = "".join(f'<th style="text-align:center;padding:8px 14px;font-size:18px;{line}">{row["자녀"]}</th>'
+                   for row in table)
     body = ""
-    for row in table:
-        cells = ""
-        for k in kinds:
-            style = f"color:{AFFECTED_COLOR};font-weight:700" if k == "affected" else ""
-            cells += (f'<td style="text-align:center;padding:9px 14px;font-size:17px;{line};{style}">'
-                      f'{calc.percent_range(row[k])}</td>')
-        body += (f'<tr><td style="padding:9px 14px;font-size:16px;font-weight:700;{line}">{row["자녀"]}</td>'
-                 f'{cells}</tr>')
-    return (f'<table style="border-collapse:collapse;width:100%;max-width:760px;font-size:15px">'
-            f'<tr><th style="text-align:left;padding:8px 14px;{line}">자녀</th>{head}</tr>{body}</table>')
+    for kind in kinds:
+        if kind == "affected":
+            cells = "".join(
+                f'<td style="text-align:center;padding:12px 14px;{line}">'
+                f'<div style="font-size:34px;font-weight:700;line-height:1.2;color:{AFFECTED_COLOR}">'
+                f'{calc.percent_range(row[kind])}</div>'
+                f'<div style="font-size:13px;opacity:.65">{calc.fraction_text(row[kind])}</div></td>' for row in table)
+            body += f"<tr>{label(kind, 19)}{cells}</tr>"
+        else:
+            cells = "".join(f'<td style="text-align:center;padding:10px 14px;font-size:17px;{line}">'
+                            f'{calc.percent_range(row[kind])}</td>' for row in table)
+            body += f"<tr>{label(kind, 16)}{cells}</tr>"
+    return (f'<table style="border-collapse:collapse;width:100%;max-width:760px;table-layout:fixed">'
+            f'<colgroup><col style="width:36%"><col style="width:32%"><col style="width:32%"></colgroup>'
+            f'<tr><th style="{line}"></th>{head}</tr>{body}</table>')

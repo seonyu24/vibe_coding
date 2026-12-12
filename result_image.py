@@ -58,8 +58,9 @@ def _draw_person(ax, mode, role, phenotype, genotype_text):
     ax.text(x, y + HALF + 31, status, ha="center", va="center", fontsize=9.5, color="#555555")
 
 
-def draw_pedigree(ax, mode, people, result):
-    """ax에 3세대 가계도를 그린다. people: calc.build_people의 반환값 {role: (phenotype, 검사 결과 글자)}"""
+def draw_pedigree(ax, mode, people, result, show_result=True):
+    """ax에 3세대 가계도를 그린다. people: calc.build_people의 반환값 {role: (phenotype, 검사 결과 글자)}
+    show_result=False면 자녀 기호 옆에 발병 확률을 적지 않는다 (아래 표에 같은 값이 있으므로)."""
     ax.set_xlim(0, 600)
     ax.set_ylim(330, 0)
     ax.set_aspect("equal")
@@ -84,52 +85,60 @@ def draw_pedigree(ax, mode, people, result):
     ax.add_patch(patches.Polygon([(ccx, ccy - d), (ccx + d, ccy), (ccx, ccy + d), (ccx - d, ccy)],
                                  closed=True, facecolor="white", edgecolor=INK, lw=2, linestyle="--"))
     ax.text(ccx, ccy, "?", ha="center", va="center", fontsize=15, fontweight="bold", color=INK)
-    ax.text(ccx + d + 12, ccy - 14, "자녀", ha="left", va="center", fontsize=11, fontweight="bold",
-            color=INK)
-    ax.text(ccx + d + 12, ccy + 4, f"아들 {calc.percent_range(result['son'])}", ha="left", va="center",
-            fontsize=11, fontweight="bold", color=AFFECTED_COLOR)
-    ax.text(ccx + d + 12, ccy + 21, f"딸 {calc.percent_range(result['daughter'])}", ha="left", va="center",
-            fontsize=11, fontweight="bold", color=AFFECTED_COLOR)
+    if not show_result:
+        ax.text(ccx + d + 12, ccy, "자녀", ha="left", va="center", fontsize=11, fontweight="bold", color=INK)
+    else:
+        ax.text(ccx + d + 12, ccy - 14, "자녀", ha="left", va="center", fontsize=11, fontweight="bold",
+                color=INK)
+        ax.text(ccx + d + 12, ccy + 4, f"아들 {calc.percent_range(result['son'])}", ha="left", va="center",
+                fontsize=11, fontweight="bold", color=AFFECTED_COLOR)
+        ax.text(ccx + d + 12, ccy + 21, f"딸 {calc.percent_range(result['daughter'])}", ha="left", va="center",
+                fontsize=11, fontweight="bold", color=AFFECTED_COLOR)
     ax.text(300, 322, "□ 남성  ○ 여성  ◇ 자녀 · 칠한 기호 = 환자 · 가운데 점 = 보인자(검사) · ? = 상태 모름",
             ha="center", va="center", fontsize=8.5, color="#666666")
 
 
 def draw_outcome_table(ax, result):
-    """ax에 자녀 상태별 확률 표를 그린다 (웹 화면의 표와 같은 calc.outcome_table 사용)."""
+    """ax에 자녀 상태별 확률 표를 그린다 (웹 화면의 표와 같은 모양).
+
+    칸 = 아들 / 딸, 줄 = 환자(발병 확률, 크게) / 보인자 / 정상. 보인자가 없는 결과는 보인자 줄을 뺀다.
+    """
     table = calc.outcome_table(result)
     kinds = [k for k in calc.OUTCOME_ORDER if k != "carrier" or calc.has_carrier(table)]
     ax.axis("off")
-    col_x = [0.08] + [0.30 + (0.70 / len(kinds)) * (i + 0.5) for i in range(len(kinds))]
-    n = len(table) + 1                                  # 머리글 + 자녀 줄 수
-    row_y = [1 - (i + 0.5) / n for i in range(n)]       # 각 줄의 가운데 (축 높이 기준)
-    box_h = 0.4 / n
-    ax.text(col_x[0], row_y[0], "자녀", ha="left", va="center", fontsize=11, fontweight="bold", color="#444444",
-            transform=ax.transAxes)
-    renderer = ax.figure.canvas.get_renderer()
-    box_w, gap = 0.025, 0.012                       # 색 네모 너비, 네모와 글자 사이 (축 너비 기준 비율)
-    for x, k in zip(col_x[1:], kinds):
-        # [색 네모 + 글자] 묶음 전체의 가운데가 아래 숫자의 가운데(x)와 같도록 놓는다
-        label = ax.text(0, row_y[0], calc.OUTCOME_LABELS[k], ha="left", va="center", fontsize=11,
-                        fontweight="bold", color="#444444", transform=ax.transAxes)
-        bbox = label.get_window_extent(renderer=renderer).transformed(ax.transAxes.inverted())
-        left = x - (box_w + gap + bbox.width) / 2
-        label.set_x(left + box_w + gap)
-        ax.add_patch(patches.Rectangle((left, row_y[0] - box_h / 2), box_w, box_h, transform=ax.transAxes,
-                                       facecolor=pr.OUTCOME_COLORS[k], edgecolor="none"))
-    for i in range(1, n + 1):                           # 줄 사이 구분선
-        y = 1 - i / n
+    col_x = [0.53, 0.82]                                 # 아들, 딸 칸의 가운데 (축 너비 기준)
+    weights = [0.8] + [1.7 if k == "affected" else 1.0 for k in kinds]   # 머리글, 각 줄의 높이 비율
+    total = sum(weights)
+    edges = [1.0]
+    for w in weights:
+        edges.append(edges[-1] - w / total)
+    centers = [(a + b) / 2 for a, b in zip(edges, edges[1:])]
+    for x, row in zip(col_x, table):                     # 머리글: 아들, 딸
+        ax.text(x, centers[0], row["자녀"], ha="center", va="center", fontsize=12, fontweight="bold",
+                color="#444444", transform=ax.transAxes)
+    for y in edges[1:]:                                  # 줄 사이 구분선
         ax.plot([0.02, 0.98], [y, y], color="#dddddd", lw=1, transform=ax.transAxes)
-    for row, y in zip(table, row_y[1:]):
-        ax.text(col_x[0], y, row["자녀"], ha="left", va="center", fontsize=12, fontweight="bold", color=INK,
-                transform=ax.transAxes)
-        for x, k in zip(col_x[1:], kinds):
-            color, weight = (AFFECTED_COLOR, "bold") if k == "affected" else (INK, "normal")
-            ax.text(x, y, calc.percent_range(row[k]), ha="center", va="center", fontsize=12,
-                    color=color, fontweight=weight, transform=ax.transAxes)
-    ax.set_title("자녀 상태별 확률", fontsize=12, fontweight="bold", loc="left")
+    box_w, box_h = 0.022, 0.06
+    big_h = 1.7 / total                                  # 환자 줄 높이 (축 높이 기준), 글자 간격은 이에 비례
+    for kind, y in zip(kinds, centers[1:]):
+        big = kind == "affected"
+        ax.add_patch(patches.Rectangle((0.04, y - box_h / 2), box_w, box_h, transform=ax.transAxes,
+                                       facecolor=pr.OUTCOME_COLORS[kind], edgecolor="none"))
+        name = calc.OUTCOME_LABELS[kind] + (" (발병 확률)" if big else "")
+        ax.text(0.04 + box_w + 0.015, y, name, ha="left", va="center", fontsize=12.5 if big else 11.5,
+                fontweight="bold", color=INK, transform=ax.transAxes)
+        for x, row in zip(col_x, table):
+            if big:
+                ax.text(x, y + 0.09 * big_h, calc.percent_range(row[kind]), ha="center", va="center", fontsize=19,
+                        fontweight="bold", color=AFFECTED_COLOR, transform=ax.transAxes)
+                ax.text(x, y - 0.24 * big_h, calc.fraction_text(row[kind]), ha="center", va="center", fontsize=9,
+                        color="#777777", transform=ax.transAxes)
+            else:
+                ax.text(x, y, calc.percent_range(row[kind]), ha="center", va="center", fontsize=12,
+                        color=INK, transform=ax.transAxes)
 
 
-def make_result_figure(mode, disease, people, result):
+def make_result_figure(mode, disease, people, result, child_result=False):
     """결과 그림 한 장 (matplotlib Figure)."""
     with plt.rc_context({"font.family": KOREAN_FONT or "sans-serif", "axes.unicode_minus": False}):
         fig = plt.figure(figsize=(8, 8.6), facecolor="white")
@@ -138,14 +147,19 @@ def make_result_figure(mode, disease, people, result):
         fig.text(0.5, 0.937, f"{disease_text}유전 형태: {g.MODE_NAMES[mode]} ({mode})", ha="center",
                  fontsize=11, color="#444444")
 
-        draw_pedigree(fig.add_axes([0.03, 0.50, 0.94, 0.42]), mode, people, result)
+        draw_pedigree(fig.add_axes([0.03, 0.50, 0.94, 0.42]), mode, people, result, show_result=child_result)
 
-        n_rows = len(calc.outcome_table(result)) + 1     # 머리글 포함
-        height = 0.06 * n_rows
-        top = 0.44
+        table = calc.outcome_table(result)
+        n_kinds = 3 if calc.has_carrier(table) else 2
+        height = 0.055 * (0.8 + 1.7 + (n_kinds - 1))      # 머리글 + 환자(큰 줄) + 나머지 줄
+        top = 0.475
         draw_outcome_table(fig.add_axes([0.1, top - height, 0.8, height]), result)
         y = top - height - 0.03
-        for note in calc.table_notes(result):            # 보인자·범위 설명
+        notes = calc.table_notes(result)                 # 보인자·범위 설명
+        example = calc.range_example(mode, result)       # 범위면 실제 예시도
+        if example:
+            notes.append(f"예) {example} · 가능한 값: {calc.possible_values(result)}")
+        for note in notes:
             fig.text(0.5, y, note, ha="center", fontsize=9, color="#666666")
             y -= 0.025
         fig.text(0.5, y - 0.01, "※ 학습용 모형입니다. 멘델 유전 100%, 침투도 100%를 가정하며 "
@@ -156,9 +170,9 @@ def make_result_figure(mode, disease, people, result):
     return fig
 
 
-def result_png(mode, disease, people, result, dpi=150):
+def result_png(mode, disease, people, result, dpi=150, child_result=False):
     """결과 그림을 PNG 바이트로 (내려받기 버튼용)."""
-    fig = make_result_figure(mode, disease, people, result)
+    fig = make_result_figure(mode, disease, people, result, child_result=child_result)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=dpi, facecolor="white", bbox_inches="tight", pad_inches=0.3)
     plt.close(fig)
